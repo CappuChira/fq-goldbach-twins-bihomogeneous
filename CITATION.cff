@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Bihomogeneous Betti Bounds for Fixed-q Binary Goldbach, Twin Primes, and Short-Interval Chowla over F_q[T]"
+message: "If you use this manuscript, exact verification suite, or Lean 4 certificate, please cite this package."
+type: software
+authors:
+  - name: "fq-goldbach-twins-bihomogeneous Contributors"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-01"
+keywords:
+  - Goldbach conjecture
+  - twin primes
+  - Chowla conjecture
+  - function fields
+  - l-adic cohomology
+  - Betti number bounds
+  - bihomogeneous complete intersections
+  - Lean 4
+  - formal verification
+abstract: >-
+  Self-contained manuscript, exact pure-Python verification suite, and
+  zero-Mathlib Lean 4.36.0 kernel certificate establishing power-saving fixed-q
+  asymptotics for binary Goldbach (1+1), twin primes, and short-interval
+  s-point Chowla over F_q[T] for all odd prime powers q including every odd
+  prime field q = p, from peer-reviewed cohomological inputs alone.
