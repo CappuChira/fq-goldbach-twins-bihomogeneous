@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "Bihomogeneous Betti Bounds for Fixed-q Binary Goldbach, Twin Primes, and Short-Interval Chowla over F_q[T]"
-message: "If you use this manuscript, exact verification suite, or Lean 4 certificate, please cite this package."
+message: "If you use this manuscript, pure-Python verification suite, or Lean 4 arithmetic certificate, please cite this package."
 type: software
 authors:
   - name: "fq-goldbach-twins-bihomogeneous Contributors"
@@ -18,8 +18,23 @@ keywords:
   - Lean 4
   - formal verification
 abstract: >-
-  Self-contained manuscript, exact pure-Python verification suite, and
-  zero-Mathlib Lean 4.36.0 kernel certificate establishing power-saving fixed-q
-  asymptotics for binary Goldbach (1+1), twin primes, and short-interval
-  s-point Chowla over F_q[T] for all odd prime powers q including every odd
-  prime field q = p, from peer-reviewed cohomological inputs alone.
+  Self-contained manuscript proving power-saving fixed-q asymptotics for
+  binary Goldbach (1+1), twin primes, and short-interval s-point Chowla
+  over F_q[T] across all odd prime powers q above each theorem's explicit
+  lower bound (including prime fields q = p), accompanied by a pure-Python
+  verification suite (exact rational/symbolic and 60-digit Decimal checks)
+  and a zero-Mathlib, zero-axiom Lean 4.36.0 arithmetic certificate
+  (certifying 13 arithmetic statements, not formalizing the analytic
+  or cohomological proofs). Building logically only on 12 published external
+  proof inputs (among 13 published references in 15 refs.bib entries, plus
+  2 disclosed prior-art preprints with zero logical dependence: Gou-Wang-Xu,
+  arXiv:2611.18825, Nov. 2026, Theorems 1.5-1.6, and Sawin-Shusterman's
+  Appendix B to Das-Lehmann-Tanimoto-Tosteson, arXiv:2506.17071, June 2025),
+  the Segre O(1,1) bihomogeneous Betti engine, rad(D)-compressed auxiliary
+  system, explicit achievable cohomological cutoff, and divisor-switching
+  bounds reduce the uniform binary Goldbach (d >= 3) and uniform prime-pair
+  (n >= 1) threshold from q > 10^200 (error O_q(q^(23d/24)), resp.
+  O_q(q^(23n/24))) to q >= 72,919,398 (error O_q(q^((1-delta(q))d)), resp.
+  O_q(q^((1-delta(q))n))), with small-radical thresholds 6,044,486 (twin
+  primes) and 21,304,655 (Goldbach), and characteristic-independent
+  short-interval s-point Chowla q > Lambda(2s/eta)^4.
