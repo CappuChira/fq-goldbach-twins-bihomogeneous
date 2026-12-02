@@ -1,10 +1,13 @@
 \documentclass[11pt,reqno]{amsart}
 
-\usepackage[utf8]{inputenc}
+\ifdefined\XeTeXrevision\else\ifdefined\luatexversion\else\usepackage[utf8]{inputenc}\fi\fi
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
 
 \theoremstyle{plain}
@@ -19,15 +22,15 @@
 
 \numberwithin{equation}{section}
 
-\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Fq}{{\mathbb{F}_q}}
 \newcommand{\A}{\mathbb{A}}
 \newcommand{\PP}{\mathbb{P}}
 \newcommand{\Gm}{\mathbb{G}_m}
-\newcommand{\Ql}{\mathbb{Q}_\ell}
-\newcommand{\Qbar}{\overline{\mathbb{Q}}_\ell}
-\newcommand{\Qtwo}{\mathbb{Q}_2}
-\newcommand{\Ztwo}{\mathbb{Z}_2}
-\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\Ql}{{\mathbb{Q}_\ell}}
+\newcommand{\Qbar}{{\overline{\mathbb{Q}}_\ell}}
+\newcommand{\Qtwo}{{\mathbb{Q}_2}}
+\newcommand{\Ztwo}{{\mathbb{Z}_2}}
+\newcommand{\Ftwo}{{\mathbb{F}_2}}
 \newcommand{\M}{\mathcal{M}}
 \newcommand{\Primes}{\mathcal{P}}
 \newcommand{\Disc}{\operatorname{Disc}}
@@ -47,7 +50,7 @@
 \newcommand{\bV}{\mathbb{V}}
 \newcommand{\fS}{\mathfrak{S}}
 
-\title[Fixed-$q$ Binary Goldbach and Twin Primes over $\Fq[T]$]{Bihomogeneous Betti Bounds for Fixed-$q$ Binary Goldbach, Twin Primes, and Short-Interval Chowla over $\Fq[T]$}
+\title[Fixed-$q$ Binary Goldbach and Twin Primes over {$\Fq[T]$}]{Bihomogeneous Betti Bounds for Fixed-$q$ Binary Goldbach, Twin Primes, and Short-Interval Chowla over $\Fq[T]$}
 
 \author{Contributors to \texttt{fq-goldbach-twins-bihomogeneous}}
 
@@ -57,20 +60,11 @@
 \begin{document}
 
 \begin{abstract}
-We prove power-saving Hardy--Littlewood asymptotics for the binary Goldbach problem ($1+1$), twin primes, and short-interval $s$-point Chowla correlations over $\Fq[T]$ for fixed odd prime powers $q$ as the degree tends to infinity, valid across \emph{all} odd prime powers $q$ above each theorem's explicit threshold, including prime fields $q = p$.
-In a prior preprint, Gou--Wang--Xu (Nov.\ 2026, \texttt{arXiv:2611.18825}, Theorems~1.5--1.6) established uniform fixed-$q$ binary Goldbach and prime-pair asymptotics with error $O_q(q^{23d/24})$ (resp.\ $O_q(q^{23n/24})$) over odd prime powers (including prime fields) for $q > 10^{200}$, using divisor switching, discriminant degeneration, finite configuration filtrations, $2$-adic d\'evissage, and auxiliary B\'ezout/modular-inverse equations.
-Our proof chain relies logically only on $12$ published external proof inputs (among $13$ published journal articles, monographs, and seminar proceedings in our bibliography, with Katz~(2001) cited only for background Betti-bound comparison, plus $2$ disclosed prior-art preprints---Gou--Wang--Xu, \texttt{arXiv:2611.18825}, and Sawin--Shusterman's Appendix~B to Das--Lehmann--Tanimoto--Tosteson, \texttt{arXiv:2506.17071}---importing no unproved claim from either prior-art preprint, as Lemma~\ref{lem:aug-bezout} is proved self-contained in text)---chiefly squarefree-modulus level of distribution (Sawin, \emph{Acta Math.} 2024), singular-series evaluation (Sawin--Shusterman, \emph{Ann.\ of Math.} 2022), cohomological approximate inclusion--exclusion (Das--Howe, \emph{Compos.\ Math.} 2024), and middle-Betti specialization (Wan--Zhang, \emph{Adv.\ Math.} 2026).
-In the same uniform binary Goldbach and prime-pair scope as Gou--Wang--Xu (Theorems~1.5--1.6), we reduce the explicit fixed-$q$ threshold from $q > 10^{200}$ down to $q \ge 72{,}919{,}398$ (Theorem~\ref{thm:goldbach}, with power-saving error $O_q(q^{(1-\delta(q))d})$ rather than the fixed exponent $23/24$), and obtain lower thresholds in the small-radical sub-regimes of Theorems~\ref{thm:twins} and~\ref{thm:small-rad} as well as a characteristic-independent threshold for short-interval $s$-point Chowla in Theorem~\ref{thm:short-chowla}.
-These quantitative improvements are driven by a new explicit Segre $\cO(1,1)$ bihomogeneous Betti engine $M_{\mathrm{bi}}(a, b)$ with general-ratio saddle base $\Lambda(\rho) = (4\rho - 2)\bigl(\frac{2\rho}{2\rho - 1}\bigr)^{2\rho} \sim 4e\rho$, paired with $\rad(D)$-compressed affine-linear B\'ezout equations (with exact $T^{2n_i - 2}$-elimination uniformly for $p \nmid n_i$ and $p \mid n_i$, covering both binary families and arbitrary-$s$ Case~II Chowla tuples), the explicit achievable cohomological cutoff $\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$ via derived $\Ztwo \to \Ftwo$ reduction and explicit projection-formula filtered Gysin maps, full-grid linear-defect optimization, and a three-regime $D_0$-smooth M\"obius decomposition.
-We obtain:
-\begin{enumerate}[label=\textup{(\arabic*)}]
-\item \emph{Quantitative small-radical and fixed-$h$ twin primes} (Theorem~\ref{thm:twins}) for every odd prime power $q \ge 6{,}044{,}486$, uniformly over all $n \ge 2$ and all nonzero $h$ with $\deg h < n$ and $\deg\rad(h) \le \alpha_0^{\mathrm{TP}}(q)\, n$ (in particular, for every fixed nonzero $h$ or sequence with $\deg\rad(h_n) = o(n)$); numerically $6{,}044{,}486 < 685{,}090\, p^2$ for every odd prime $p \ge 3$ and covers prime fields $q = p$ (though for small fixed $p$ both bounds can share the same first prime power $q = p^r$, e.g., $3^{15}$ at $p = 3$);
-\item \emph{Uniform binary Goldbach ($1+1$) and uniform prime pairs} (Theorem~\ref{thm:goldbach}) for every odd prime power $q \ge 72{,}919{,}398$, uniformly over all monic $N \in \M_d$ ($d \ge 3$) and all nonzero $h$ of degree $< n$ ($n \ge 1$) with error $O_q(q^{(1-\delta(q))d})$ (resp.\ $O_q(q^{(1-\delta(q))n})$), directly matching the uniform scope of Gou--Wang--Xu (Theorems~1.5--1.6: $q > 10^{200}$, error $O_q(q^{23d/24})$ resp.\ $O_q(q^{23n/24})$);
-\item \emph{Quantitative small-radical binary Goldbach} (Theorem~\ref{thm:small-rad}) for every odd prime power $q \ge 21{,}304{,}655$, uniformly over all $d \ge 3$ and all $N \in \M_d$ with $\deg\rad(N) \le \alpha_0^{\mathrm{SR}}(q)\, d$ (in particular, any sequence with $\deg\rad(N_d) = o(d)$);
-\item \emph{Short-interval $s$-point Chowla} (Theorem~\ref{thm:short-chowla}, $s \ge 1$ arbitrary, $L = \lfloor \eta n \rfloor$) for every odd prime power $q > \Lambda(2s/\eta)^4 = O((s/\eta)^4)$, removing the characteristic-$p$ dependence of the short-interval consequence of Sawin--Shusterman (\emph{Ann.\ of Math.} 2022, Theorem~4.5) and covering sufficiently large prime fields $q = p$.
-\end{enumerate}
-We also isolate the per-fiber diagonal sieve wall obstructing the exhibited divisor-switching / Sawin AP approach for $s \ge 3$ prime tuples on compatible CRT fibers at any distribution level $\theta < 1$ (for $n > \max_i \deg h_i$ and $n > \deg(h_1 - h_2)/(1 - \theta)$, including exact $\deg\operatorname{lcm}$ accounting and the coprimality condition for exact zero-dimensional collapse) and contrast with elementary Mirsky--Carlitz $k$-free correlations.
-The $13$ listed arithmetic statements (including the universal cleared-denominator saddle identity, the threshold and defect-slope inequalities for Theorems~\ref{thm:twins}--\ref{thm:small-rad}, the $(s, \eta) = (1, \frac{1}{2})$ and $(2, \frac{1}{2})$ instances of Theorem~\ref{thm:short-chowla}, and the coprime diagonal-wall integer inequalities $a(2m) < b(2m)$ and $(m + m) - 2m = 0$) are formally certified in a standalone, zero-axiom Lean~4.36.0 kernel file; bounded finite-field instantiations, $60$-digit \texttt{Decimal} threshold/bracket checks, and full-period finite-grid checks are carried out by a pure-Python standard-library suite, while the general cohomological, Betti, and analytic arguments are proved in Sections~\ref{sec:progressions}--\ref{sec:proofs}.
+We prove power-saving Hardy--Littlewood asymptotics for binary Goldbach ($1+1$), twin primes, and short-interval $s$-point Chowla correlations over $\Fq[T]$ for fixed odd prime powers $q$ as the degree tends to infinity, valid across \emph{all} odd prime powers $q$ above each theorem's explicit threshold, including prime fields $q = p$.
+Relative to the prior preprint of Gou--Wang--Xu (\texttt{arXiv:2611.18825}, Theorems~1.5--1.6, establishing uniform binary Goldbach and prime pairs for $q > 10^{200}$ with error $O_q(q^{23d/24})$ resp.\ $O_q(q^{23n/24})$), our proof chain relies logically only on $11$ published external inputs and combines a Segre $\cO(1,1)$ bihomogeneous Betti engine ($\Lambda(\rho) \sim 4e\rho$), a new hyperplane-arrangement excision lemma reducing the radical Betti factor from $(1+2u_0)^{2e_{\mathrm{rad}}}$ to $(1+u_0)^{e_{\mathrm{rad}}}$, a uniform $\omega(h) = o_q(n)$ smooth-M\"obius decomposition, and derived $\Ztwo \to \Ftwo$ vanishing with cutoff $\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$.
+This lowers the uniform thresholds from $q > 10^{200}$ to $q \ge 27{,}435{,}716$ for binary Goldbach (Theorem~\ref{thm:goldbach}(i)) and $q \ge 7{,}936{,}316$ for uniform prime pairs (Theorem~\ref{thm:goldbach}(ii)), with raw power-saving exponent $\delta_{\mathrm{B}}^{\mathrm{opt}}(q) > \frac{1}{24}$ precisely above the continuous crossover $q_* \approx 1.92302 \times 10^{14}$ (certifying pure $O_q(q^{23d/24})$ error for all odd prime powers $q \ge 1.924 \times 10^{14}$, Lean-certified for all odd prime powers $q \ge 2 \times 10^{14}$, exceeding $0.0804$ for all odd prime powers $q \ge 10^{200}$, and approaching $\frac{1}{12}$, resp.\ $\frac{1}{10}$ for prime pairs, as $q \to \infty$).
+In small-radical regimes we obtain $q \ge 6{,}044{,}486$ for twin primes ($< 685{,}090\, p^2$ for all odd $p$) and $q \ge 21{,}304{,}655$ for Goldbach (with $3.92\times$ wider radical slope $\alpha_0^{\mathrm{SR}}$), plus characteristic-independent $s$-point short-interval Chowla for $q > \Lambda(2s/\eta)^4$.
+We also document the $s \ge 3$ diagonal sieve wall, $\kappa(L)$ rigidity, characteristic $p = 2$ obstructions, a zero-axiom Lean~4.36.0 arithmetic certificate, and a pure-Python audit suite.
 \end{abstract}
 
 \maketitle
@@ -96,24 +90,25 @@ Subsequently, Sawin~\cite{Sawin2024} completely eliminated the $p^2$ factor for 
 In a prior preprint posted on 13~November 2026, Gou, Wang, and Xu~\cite[Theorems~1.5--1.6 and \S\S7.3--7.6]{GouWangXu2026} bridged this gap to establish unconditional uniform fixed-$q$ binary Goldbach and prime-pair asymptotics with power-saving error $O_q(q^{23d/24})$ (resp.\ $O_q(q^{23n/24})$) over odd prime powers (including prime fields $q = p$) for $q > 10^{200}$.
 Their function-field argument combines Sawin's squarefree progression estimates with double-grid divisor switching ($BC = D + \sigma QZ$, \cite[\S7.3]{GouWangXu2026}), finite configuration filtrations, Gysin, localization, Poincar\'e duality, and $2$-adic d\'evissage (\cite[Proposition~7.1]{GouWangXu2026}), discriminant degeneration via $g_i = f_i' + a_i v$, all-squares support, the translation $h_H(T) = (v/H' \bmod H) H$, and the $L - j$ dimension bound (\cite[Proposition~7.2]{GouWangXu2026}), together with auxiliary B\'ezout and modular-inverse equations $A_i f_i + B_i f_i' = 1$ and $f_1 E \equiv 1 \pmod D$ (\cite[\S7.6]{GouWangXu2026}, traced there to Sawin--Shusterman's Appendix~B to Das--Lehmann--Tanimoto--Tosteson~\cite[Appendix~B, Lemma~B.10]{SawinShusterman2025}) bounded via isotropic complete-intersection Betti estimates.
 
-Our proof chain in Sections~\ref{sec:progressions}--\ref{sec:proofs} is self-contained relative to the $12$ published external proof inputs in our bibliography (out of $13$ published journal articles, monographs, and seminar proceedings, with~\cite{Katz2001} cited only for background Betti-bound comparison below and importing no unproved claim from either disclosed prior-art preprint~\cite{GouWangXu2026,SawinShusterman2025}, since Lemma~\ref{lem:aug-bezout} is proved self-contained in Section~\ref{sec:bezout-bihom}), and delivers five substantive quantitative and structural advances:
+Our proof chain in Sections~\ref{sec:progressions}--\ref{sec:proofs} is self-contained relative to the $11$ published external logical proof inputs in our bibliography (out of $14$ published journal articles, monographs, and seminar proceedings in $16$ bibliography entries, with~\cite{Katz2001}, \cite{Swan1962}, and~\cite{Berlekamp1976} cited only outside the proof sections---in Sections~\ref{sec:intro}, \ref{sec:barriers}, and~\ref{sec:verification} for background Betti-bound comparison and the characteristic $p = 2$ obstruction remark---while importing no unproved claim from either disclosed prior-art preprint~\cite{GouWangXu2026,SawinShusterman2025}, since Lemma~\ref{lem:aug-bezout} is proved self-contained in Section~\ref{sec:bezout-bihom}), and delivers five substantive quantitative and structural advances:
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item \emph{Segre $\cO(1,1)$ bihomogeneous Betti engine and same-scope threshold collapse}: For any real $\rho > \tfrac{3}{4}$, define the bihomogeneous saddle base
+\item \emph{Segre $\cO(1,1)$ bihomogeneous Betti engine, hyperplane-arrangement excision, and same-scope threshold collapse}: For any real $\rho > \tfrac{3}{4}$, define the bihomogeneous saddle base
 \begin{equation}
 \label{eq:lambda-rho}
 \Lambda(\rho) := (4\rho - 2)\left(\frac{2\rho}{2\rho - 1}\right)^{2\rho}.
 \end{equation}
 Notice that $\Lambda(\rho) \sim 4e\rho$ grows only \emph{linearly} in $\rho$, in contrast to isotropic complete-intersection bounds (such as~\cite{Katz2001} or~\cite[Theorem~1.2.1 and Corollary~1.2.2]{WanZhang2026}) whose bases grow exponentially ($O(1)^b$) in the codimension ratio.
-Replacing isotropic Betti growth by our explicit Segre $\cO(1,1)$ bihomogeneous Betti engine~\eqref{eq:chi-uv} and optimizing the divisor-switching parameters $(\theta, \beta)$ freely across the full grid yields a direct same-scope reduction against Gou--Wang--Xu~\cite[Theorems~1.5--1.6]{GouWangXu2026} for uniform binary Goldbach and uniform prime pairs from $q > 10^{200}$ down to $q \ge 72{,}919{,}398$ (Theorem~\ref{thm:goldbach}, with power-saving error $O_q(q^{(1-\delta(q))d})$ rather than the fixed exponent $23/24$).
-In the restricted small-radical sub-regimes (which carry an explicit upper bound on $\deg\rad(h)$ or $\deg\rad(N)$), the same engine yields $q \ge 6{,}044{,}486$ (Theorem~\ref{thm:twins}, small-radical/fixed-$h$ twin primes) and $q \ge 21{,}304{,}655$ (Theorem~\ref{thm:small-rad}, small-radical binary Goldbach).
-\item \emph{Explicit $\rad(D)$ compression, leading-coefficient elimination, and quantitative small-radical bounds}: We compress the modular-inverse equations to $D_{\mathrm{rad}} = \rad(D)$ and eliminate the $T^{2n_i - 2}$-coefficient identically for both $p \nmid n_i$ and $p \mid n_i$ (Lemma~\ref{lem:aug-bezout}), and pair this with a three-regime $D_0$-smooth M\"obius decomposition (Lemma~\ref{lem:smooth-mobius}) yielding explicit small-radical slopes $\deg\rad(h) \le \alpha_0^{\mathrm{TP}}(q)\, n$ in Theorem~\ref{thm:twins} and $\deg\rad(N) \le \alpha_0^{\mathrm{SR}}(q)\, d$ in Theorem~\ref{thm:small-rad}.
+Moreover, diagonalizing the coprimality locus $\gcd(f_1(w), D_{\mathrm{rad}}) = 1$ over $\overline{\Fq}$ into $e_{\mathrm{rad}}$ affine hyperplanes and applying compactly supported excision (Lemma~\ref{lem:hyperplane-excision}) cuts the per-radical Betti factor from $(1 + 2u_0)^{2e_{\mathrm{rad}}}$ down to $(1 + u_0)^{e_{\mathrm{rad}}}$.
+Combining this engine with free-parameter divisor-switching optimization yields a direct same-scope reduction against Gou--Wang--Xu~\cite[Theorems~1.5--1.6]{GouWangXu2026} from $q > 10^{200}$ down to $q \ge 27{,}435{,}716$ for uniform binary Goldbach (Theorem~\ref{thm:goldbach}(i)) and---together with our uniform $\omega(h) = o_q(n)$ smooth-M\"obius bound on Grid~1---down to $q \ge 7{,}936{,}316$ for uniform prime pairs (Theorem~\ref{thm:goldbach}(ii)), with raw power-saving exponent $\delta_{\mathrm{B}}^{\mathrm{opt}}(q) > \frac{1}{24}$ precisely above the continuous crossover $q_* \approx 1.92302 \times 10^{14}$, yielding pure $O_q(q^{23d/24})$ error for all odd prime powers $q > q_*$ (strictly certified for all odd prime powers $q \ge 1.924 \times 10^{14}$ and Lean-certified for all odd prime powers $q \ge 2 \times 10^{14}$; Corollary~\ref{cor:explicit-delta}).
+In the restricted small-radical sub-regimes, the same engine yields $q \ge 6{,}044{,}486$ (Theorem~\ref{thm:twins}, small-radical/fixed-$h$ twin primes) and $q \ge 21{,}304{,}655$ (Theorem~\ref{thm:small-rad}, small-radical binary Goldbach, with a $3.92\times$ wider uniform radical slope $\alpha_0^{\mathrm{SR}}(q)$).
+\item \emph{Explicit $\rad(D)$ compression, leading-coefficient elimination, and uniform $\omega(h) = o_q(n)$ smooth-M\"obius control}: We compress the modular-inverse equations to $D_{\mathrm{rad}} = \rad(D)$ and eliminate the $T^{2n_i - 2}$-coefficient identically for both $p \nmid n_i$ and $p \mid n_i$ (Lemma~\ref{lem:aug-bezout}), and pair this with a three-regime $D_0$-smooth M\"obius decomposition (Lemma~\ref{lem:smooth-mobius}) whose Grid~1 factors depend only on $\omega(D_0) \le 2\sqrt{n} + 2n/\log_q n = o_q(n)$ (uniformly for all nonzero $\deg h < n$), while also yielding explicit quantitative small-radical slopes $\deg\rad(h) \le \alpha_0^{\mathrm{TP}}(q)\, n$ in Theorem~\ref{thm:twins} and $\deg\rad(N) \le \alpha_0^{\mathrm{SR}}(q)\, d$ in Theorem~\ref{thm:small-rad}.
 In Theorem~\ref{thm:twins}, the threshold $6{,}044{,}486$ satisfies $6{,}044{,}486 < 685{,}090\, p^2$ numerically for every odd prime $p \ge 3$ and covers prime fields $q = p$ (though for small fixed characteristic $p$, both bounds can begin at the same first prime power $q = p^r$; for example, at $p = 3$, both $6{,}044{,}486$ and $685{,}090 \cdot 3^2 = 6{,}165{,}810$ lie between $3^{14} = 4{,}782{,}969$ and $3^{15} = 14{,}348{,}907$).
-\item \emph{Explicit achievable cohomological cutoff $\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$, derived $\Ztwo \to \Ftwo$ reduction, and Case~II extension}: In Proposition~\ref{prop:vanishing}, we establish vanishing above $2L - \kappa(L)$ with the explicit achievable truncation $\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$ in both Cases~I and~II (we make no optimality/sharpness claim).
-While Gou--Wang--Xu~\cite[Proposition~7.2]{GouWangXu2026} writes $\max(0, \lfloor L/2 \rfloor - 5)$, their~\cite[Proposition~7.1]{GouWangXu2026} accepts any valid $K$ satisfying the dimension bound $\dim I_{j, 0} \le L - j$ of~\cite[\S7.5]{GouWangXu2026} up to $2j \le L$ (with $j = K + 1$), so $K = \lfloor L/2 \rfloor - 1$ is already achievable in the overlapping binary setting of their~\S7.5 framework; our concrete contributions in Proposition~\ref{prop:vanishing} are the explicit $\Ztwo \to \Ftwo$ derived reduction with $\operatorname{supp}(\xi)$ poset homotopy, the explicit projection-formula filtered Gysin naturality proof, and the unified extension to arbitrary-$s$ Case~II families.
+\item \emph{Explicit achievable cohomological cutoff $\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$, derived $\Ztwo \to \Ftwo$ reduction, and Case~II extension}: In Proposition~\ref{prop:vanishing}, we establish vanishing above $2L - \kappa(L)$ with the explicit achievable truncation $\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$ in both Cases~I and~II.
+While Gou--Wang--Xu~\cite[Proposition~7.2]{GouWangXu2026} writes $\max(0, \lfloor L/2 \rfloor - 5)$, their~\cite[Proposition~7.1]{GouWangXu2026} accepts any valid $K$ satisfying the dimension bound $\dim I_{j, 0} \le L - j$ of~\cite[\S7.5]{GouWangXu2026} up to $2j \le L$ (with $j = K + 1$), so $K = \lfloor L/2 \rfloor - 1$ is already achievable in the overlapping binary setting of their~\S7.5 framework; our concrete contributions in Proposition~\ref{prop:vanishing} are the explicit $\Ztwo \to \Ftwo$ derived reduction with $\operatorname{supp}(\xi)$ poset homotopy, the explicit projection-formula filtered Gysin naturality proof, the unified extension to arbitrary-$s$ Case~II families, and the rigidity analysis of the Hermite translation barrier $2j \le L$ (Remark~\ref{rem:kappa-rigidity}).
 \item \emph{Characteristic-independent arbitrary-$s$ short-interval Chowla (Case~II) and structural boundaries}: We note that Sawin--Shusterman~\cite[Theorem~4.5]{SawinShusterman2022} already implies fixed-$q$, arbitrary-$s$ short-interval Chowla power saving within their characteristic-dependent threshold regime by a one-step fiber reduction: setting $d := L - 1$ and partitioning $w \in \Fq[T]_{<L}$ by its $T^d$-coefficient $c \in \Fq$ as $w = g + (c - 1)T^d$ ($g \in \M_d$) turns each of the $q$ fibers into their linear-form sum with $M_i = 1$ and $a_i = F_0 + h_i + (c - 1)T^d$ (pairwise distinct monic of degree $n$, $d/n \to \eta$), and summing over the $q$ fibers gives the short-interval bound.
 Theorem~\ref{thm:short-chowla} (which has no Gou--Wang--Xu Theorems~1.5--1.6 baseline, while their~\cite[\S7.6, Proposition~7.3]{GouWangXu2026} yields a coarser bound for $s = 1$ and binary constant shifts) removes the dependence on the characteristic $p$ to the explicit threshold $q > \Lambda(2s/\eta)^4 = O((s/\eta)^4)$ (yielding integer thresholds $q \ge 2{,}755{,}843 = 883 \cdot 3121$ at $s = 1$ and $q \ge 50{,}387{,}561 = 7 \cdot 7{,}198{,}223$ at $s = 2$ for $\eta = \tfrac{1}{2}$, hence covering all prime fields $q = p \ge 2{,}755{,}859$ and $q = p \ge 50{,}387{,}567$ respectively) via our explicit Case~II pairwise-coprime residue-class reduction and Segre $\cO(1,1)$ Betti control.
-We also isolate the per-fiber diagonal sieve wall for $s \ge 3$ prime tuples (Proposition~\ref{prop:triple-wall}) and contrast with Mirsky--Carlitz $k$-free correlations.
-\item \emph{Standalone machine-verified arithmetic and audit artifacts}: A zero-axiom, zero-Mathlib Lean~4.36.0 arithmetic certificate ($13/13$ empty axiom lists) paired with a pure-stdlib Python audit suite (\texttt{[V1]}--\texttt{[V11]}, Section~\ref{sec:verification}).
+We also isolate the per-fiber diagonal sieve wall for $s \ge 3$ prime tuples (Proposition~\ref{prop:triple-wall}), the $\kappa(L)$ translation-rigidity wall (Remark~\ref{rem:kappa-rigidity}), the characteristic $p = 2$ obstructions (Remark~\ref{rem:char2-obstruction}), and elementary Mirsky--Carlitz $k$-free correlations.
+\item \emph{Standalone machine-verified arithmetic and audit artifacts}: A zero-axiom, zero-Mathlib Lean~4.36.0 arithmetic certificate ($18/18$ empty axiom lists) paired with a pure-stdlib Python audit suite (\texttt{[V1]}--\texttt{[V11]}, Section~\ref{sec:verification}).
 \end{enumerate}
 
 \begin{theorem}[Quantitative small-radical twin primes over all odd prime fields]
@@ -156,20 +151,20 @@ Moreover, $Q_0^{\mathrm{TP}} = 6{,}044{,}486 < 685{,}090\, p^2$ holds numericall
 \label{cor:twins-seq}
 Let $q \ge 6{,}044{,}486$ be an odd prime power and let $\delta = \delta(q) > 0$ be as in Theorem~\ref{thm:twins}.
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item For any fixed nonzero $h \in \Fq[T]$,~\eqref{eq:thm-twins} and~\eqref{eq:thm-twins-primes} hold for all $n > \max\bigl(\deg h,\, \deg\rad(h)/\alpha_0^{\mathrm{TP}}(q)\bigr)$ with implied constant depending only on $q$, and hence for all $n > \deg h$ with error $O_{q, h}\!\left(q^{(1-\delta)n}\right)$.
-\item For any fixed sequence $(h_n)_{n \ge 2}$ of nonzero polynomials in $\Fq[T]$ with $\deg h_n < n$ and $\deg\rad(h_n) = o(n)$, there exists $n_1 = n_1(q, (h_n))$ such that~\eqref{eq:thm-twins} and~\eqref{eq:thm-twins-primes} hold with error $O_q\!\left(q^{(1-\delta)n}\right)$ for all $n \ge n_1$ (and hence with error $O_{q, (h_n)}\!\left(q^{(1-\delta)n}\right)$ for all $n \ge 2$).
+\item For any fixed nonzero $h \in \Fq[T]$,~\eqref{eq:thm-twins} and~\eqref{eq:thm-twins-primes} hold whenever $n > \deg h$ and $\deg\rad(h) \le \alpha_0^{\mathrm{TP}}(q)\, n$ with implied constant depending only on $q$, and hence for all $n > \deg h$ with error $O_{q, h}(q^{(1-\delta)n})$.
+\item For any fixed sequence $(h_n)_{n \ge 2}$ of nonzero polynomials in $\Fq[T]$ with $\deg h_n < n$ and $\deg\rad(h_n) = o(n)$, there exists $n_1 = n_1(q, (h_n))$ such that~\eqref{eq:thm-twins} and~\eqref{eq:thm-twins-primes} hold with error $O_q(q^{(1-\delta)n})$ for all $n \ge n_1$ (and hence with error $O_{q, (h_n)}(q^{(1-\delta)n})$ for all $n \ge 2$).
 \end{enumerate}
 \end{corollary}
 
 \begin{theorem}[Uniform binary Goldbach ($1+1$) and uniform prime pairs]
 \label{thm:goldbach}
-Let $q$ be an odd prime power (including any odd prime $q = p$) satisfying
-\[
-q \ge Q_0^{\mathrm{GB}} := 72{,}919{,}398.
-\]
-There exists $\delta = \delta(q) > 0$ such that:
+Let $q$ be an odd prime power (including any odd prime $q = p$).
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item Uniformly over all integers $d \ge 3$ and all monic polynomials $N \in \M_d$,
+\item \emph{Uniform binary Goldbach}: If
+\[
+q \ge Q_0^{\mathrm{GB}} := 27{,}435{,}716
+\]
+(covering every prime field $q = p \ge 27{,}435{,}731$), then there exists $\delta = \delta(q) > 0$ such that \emph{uniformly} over all integers $d \ge 3$ and all monic polynomials $N \in \M_d$,
 \begin{equation}
 \label{eq:thm-goldbach}
 \sum_{F \in \M_{d-1}} \Lambda(F)\Lambda(N - F) = q^{d-1} \fS_q(N) + O_q\!\left(q^{(1 - \delta)d}\right),
@@ -180,13 +175,44 @@ and consequently
 = \frac{q^{d-1}}{d(d - 1)}\,\fS_q(N) + O_q\!\left(q^{(1 - \delta)d}\right).
 \]
 In particular, there exists $d_0(q)$ such that every monic $N \in \M_d$ with $d \ge d_0(q)$ is a sum of two monic irreducibles $P_1 \in \Primes_{d-1}$ and $P_2 \in \Primes_d$.
-\item Uniformly over all integers $n \ge 1$ and all nonzero $h \in \Fq[T]$ with $\deg h < n$,
+\item \emph{Uniform prime pairs (zero radical restriction)}: If
+\[
+q \ge Q_0^{\mathrm{PP}} := 7{,}936{,}316
+\]
+(covering every prime field $q = p \ge 7{,}936{,}333$), then there exists $\delta = \delta(q) > 0$ such that \emph{uniformly} over all integers $n \ge 1$ and all nonzero $h \in \Fq[T]$ with $\deg h < n$,
 \begin{equation}
 \label{eq:thm-unif-pairs}
 \sum_{F \in \M_n} \Lambda(F)\Lambda(F + h) = q^n \fS_q(h) + O_q\!\left(q^{(1 - \delta)n}\right).
 \end{equation}
 \end{enumerate}
 \end{theorem}
+
+\begin{corollary}[Explicit power-saving exponent $\delta_{\mathrm{B}}(q)$ and comparison with $23/24$]
+\label{cor:explicit-delta}
+For any odd prime power $q \ge 27{,}435{,}716$ and any admissible parameters $\theta \in (\frac{1}{2}, 1)$, $\beta \in (1 - \theta, \theta)$, and $u_1, u_2 \in (0, 1)$, set
+\[
+M_1 := u_1^{-1} (1 + 2u_1)^{\frac{4\theta}{\theta - \beta}} (1 + u_1)^{\frac{1}{\theta - \beta}},
+\qquad
+M_2 := u_2^{-1} (1 + 2u_2)^{4 + \frac{4}{\theta + \beta - 1}} (1 + u_2)^{\frac{1}{\theta + \beta - 1}},
+\]
+and define the raw power-saving exponent
+\begin{equation}
+\label{eq:delta-B-raw}
+\delta_{\mathrm{B}}^{\mathrm{raw}}(q;\, \theta, \beta, u_1, u_2)
+:= \min\!\Bigl(
+  (1 - \theta)\bigl(\tfrac{1}{2} - \tfrac{1}{2}\log_q Q_1(\theta)\bigr),\;
+  (\theta - \beta)\bigl(\tfrac{1}{4} - \log_q M_1\bigr),\;
+  (\theta + \beta - 1)\bigl(\tfrac{1}{4} - \log_q M_2\bigr)
+\Bigr).
+\end{equation}
+Whenever $\delta_{\mathrm{B}}^{\mathrm{raw}} > 0$,~\eqref{eq:thm-goldbach} holds with error $O_{q,\theta,\beta,u_1,u_2,\delta}(q^{(1-\delta)d})$ for \emph{every} $\delta \in (0, \delta_{\mathrm{B}}^{\mathrm{raw}})$; in particular, it holds with error $O_{q,\delta}(q^{(1-\delta)d})$ for every $\delta < \delta_{\mathrm{B}}^{\mathrm{opt}}(q)$, and with pure $O_q(q^{(1-\delta_0)d})$ error once a fixed explicit split and $\delta_0 = \delta_0(q) < \delta_{\mathrm{B}}^{\mathrm{raw}}$ are chosen.
+Define $\delta_{\mathrm{B}}^{\mathrm{opt}}(q) := \sup_{\theta, \beta, u_1, u_2} \delta_{\mathrm{B}}^{\mathrm{raw}}(q;\, \theta, \beta, u_1, u_2)$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The strict raw-exponent inequality $\delta_{\mathrm{B}}^{\mathrm{opt}}(q) > \frac{1}{24}$ holds precisely for $q > q_*$, where the unique continuous crossover is bracketed by $q_* \in (1.923020 \times 10^{14},\; 1.923021 \times 10^{14})$ ($q_* \approx 1.9230205 \times 10^{14}$, over $185.7$ orders of magnitude below $10^{200}$; in particular, $\delta_{\mathrm{B}}^{\mathrm{opt}}(q) < \frac{1}{24}$ at the prime $q = 192{,}301{,}000{,}000{,}007$). Consequently, for every odd prime power $q > q_*$, picking any admissible split with $\delta_{\mathrm{B}}^{\mathrm{raw}} > \frac{1}{24}$ absorbs the $d^6$ polynomial factor and yields pure $O_q(q^{23d/24})$ error (matching and surpassing the exponent $23/24$ of~\cite[Theorem~1.5]{GouWangXu2026}); in particular, pure $O_q(q^{23d/24})$ error is strictly certified for all odd prime powers $q \ge 1.924 \times 10^{14}$ via $(\theta, \beta, u_1, u_2) = (0.84866201,\allowbreak 0.51539237,\allowbreak \frac{45}{968},\allowbreak \frac{26}{801})$ (margin $> 5.28 \times 10^{-7}$), and formally certified in Lean~4.36.0 for all odd prime powers $q \ge 2 \times 10^{14}$ via $(\frac{28}{33}, \frac{17}{33}, \frac{1}{22}, \frac{1}{31})$.
+\item At the real threshold parameter $q_0 = 10^{200} = 2^{200} 5^{200}$ (continuous domain), we have $\delta_{\mathrm{B}}^{\mathrm{opt}}(10^{200}) = 0.080421\dots > 0.0804$ (over $1.93\times$ the saving $\frac{1}{24}$); by monotonicity in $q$, the fixed rational split $(0.83419508,\allowbreak 0.50064818,\allowbreak \frac{7}{148},\allowbreak \frac{30}{989})$ yields pure $O_q(q^{0.9196 d})$ for all odd prime powers $q \ge 10^{200}$, while the rational split $(\frac{5}{6}, \frac{1}{2}, \frac{1}{21}, \frac{1}{33})$ formally certifies in Lean~4.36.0 pure $O_q(q^{23d/25})$ ($\delta_{\mathrm{B}}^{\mathrm{raw}} > \frac{2}{25} = 0.08$) for all odd prime powers $q \ge 10^{200}$.
+\item As $q \to \infty$, $\lim_{q \to \infty} \delta_{\mathrm{B}}^{\mathrm{opt}}(q) = \frac{1}{12}$ (twice the $1/24$ saving of~\cite[Theorem~1.5]{GouWangXu2026}, attained as $(\theta, \beta) \to (\frac{5}{6}, \frac{1}{2})$), while the corresponding optimized uniform prime-pair exponent $\delta_{\mathrm{PP}}^{\mathrm{opt}}(q)$ (defined in~\eqref{eq:delta-PP-raw} over all admissible $(\theta, \beta, u_0, \varepsilon)$ covering Range~1, Regimes~I--III of Grid~1, and Grid~2) satisfies $\lim_{q \to \infty} \delta_{\mathrm{PP}}^{\mathrm{opt}}(q) = \frac{1}{10}$ ($2.4\times$ the $1/24$ saving, attained by fixing $(\theta, \beta) = (\frac{4}{5}, \frac{3}{5})$, sending $q \to \infty$ first for any fixed $\varepsilon \in (0, \frac{1}{5})$, and then taking $\varepsilon \uparrow \frac{1}{5}^-$).
+\end{enumerate}
+\end{corollary}
 
 \begin{theorem}[Quantitative small-radical binary Goldbach]
 \label{thm:small-rad}
@@ -197,7 +223,7 @@ q \ge Q_0^{\mathrm{SR}} := 21{,}304{,}655,
 and set
 \begin{equation}
 \label{eq:alpha0-SR}
-\alpha_0^{\mathrm{SR}}(q) := \frac{\frac{1}{4} - \log_q \Lambda\!\left(\frac{13}{2}\right)}{15 \log_q(13/12)} > 0.
+\alpha_0^{\mathrm{SR}}(q) := \frac{2\,\bigl(\frac{1}{4} - \log_q \Lambda(\frac{13}{2})\bigr)}{15 \log_q(25/24)} > 0.
 \end{equation}
 Then there exists $\delta = \delta(q) > 0$ such that \emph{uniformly} over all integers $d \ge 3$ and all monic $N \in \M_d$ satisfying
 \[
@@ -228,33 +254,136 @@ Then there exists $\delta = \delta(q, s, \eta) > 0$ such that for any fixed pair
 In particular, at $\eta = \tfrac{1}{2}$, power-saving cancellation holds for every odd prime power $q$ above the integer thresholds $2{,}755{,}843$ ($= 883 \cdot 3121$, hence every prime field $q = p \ge 2{,}755{,}859$) when $s = 1$ and $50{,}387{,}561$ ($= 7 \cdot 7{,}198{,}223$, hence every prime field $q = p \ge 50{,}387{,}567$) when $s = 2$.
 \end{theorem}
 
-\noindent\emph{Comparison with Sawin--Shusterman~\cite[Theorem~4.5]{SawinShusterman2022}.}
-Within their characteristic-dependent threshold regime, Sawin--Shusterman~\cite[Theorem~4.5]{SawinShusterman2022} already yields fixed-$q$, arbitrary-$s$ short-interval Chowla power saving by a one-step fiber reduction: for $L \ge 2$ and $n > \max_i \deg h_i$, set $d := L - 1$, partition $w \in \Fq[T]_{<L}$ by its $T^d$-coefficient $c \in \Fq$ as $w = g + (c - 1)T^d$ ($g \in \M_d$), apply~\cite[Theorem~4.5]{SawinShusterman2022} with $M_i = 1$ and $a_i = F_0 + h_i + (c - 1)T^d$ on each fiber ($d/n \to \eta$), and sum over the $q$ fibers.
-Theorem~\ref{thm:short-chowla} removes the dependence on the characteristic $p$ to the explicit threshold $q > \Lambda(2s/\eta)^4$ (thereby covering all sufficiently large prime fields $q = p$), via our explicit Case~II reduction and Segre $\cO(1,1)$ Betti control (for comparison, Gou--Wang--Xu~\cite[Theorems~1.5--1.6]{GouWangXu2026} has no general short-interval Chowla statement, while their~\cite[\S7.6, Proposition~7.3]{GouWangXu2026} yields a coarser $s = 1$ / binary constant-shift bound).
+\noindent\emph{Comparison with Sawin--Shusterman \cite[Theorem~4.5]{SawinShusterman2022}.}
+Within their $p$-dependent threshold regime, \cite[Theorem~4.5]{SawinShusterman2022} already yields power saving for fixed-$q$, arbitrary-$s$ short-interval Chowla by a one-step fiber reduction: for $L \ge 2$ and $n > \max_i \deg h_i$, set $d := L - 1$, partition $w \in \Fq[T]_{<L}$ by its $T^d$-coefficient $c \in \Fq$ as $w = g + (c - 1)T^d$ ($g \in \M_d$), apply \cite[Theorem~4.5]{SawinShusterman2022} with $M_i = 1$ and $a_i = F_0 + h_i + (c - 1)T^d$ on each fiber ($d/n \to \eta$), and sum over the $q$ fibers.
+Theorem~\ref{thm:short-chowla} removes the dependence on the characteristic $p$ to the explicit threshold $q > \Lambda(2s/\eta)^4$ (covering all sufficiently large prime fields $q = p$) via our explicit Case~II reduction and Segre $\cO(1,1)$ Betti control; for comparison, Gou--Wang--Xu \cite[Theorems~1.5--1.6]{GouWangXu2026} has no general short-interval Chowla statement, while \cite[\S7.6, Proposition~7.3]{GouWangXu2026} yields a coarser $s = 1$ / binary constant-shift bound.
 
 \begin{table}[ht]
 \centering
-\caption{Summary of fixed-$q$ thresholds valid across all odd prime powers $q \ge Q_0$ (including all prime fields $q = p \ge Q_0$). For Theorems~\ref{thm:twins}--\ref{thm:small-rad}, the certified thresholds combine Sawin's published short-divisor AP bounds~\cite[Theorems~1.1--1.2]{Sawin2024} with our Segre Betti and long-divisor bounds (Sections~\ref{sec:bezout-bihom}--\ref{sec:proofs}), while the `Cont.\ inf.\ (ceil.)' column reports the integer ceilings $\lceil Q_{\mathrm{inf}}\rceil$ of the continuous infima obtained using the Stirling-optimized $Q_1^{\mathrm{ex}}$ from~\cite[Lemma~8.15]{Sawin2024} under the stated parameter constraints (see Remark~\ref{rem:exact-binom}); for Theorem~\ref{thm:short-chowla}, the reported $Q_0$ values are the certified thresholds $\lceil \Lambda(\rho)^4 \rceil$ at the chosen ratio $\rho = 2s/\eta$ (so `Cont.\ inf.\ (ceil.)' is marked `---').}
+\caption{Summary of fixed-$q$ thresholds valid across all odd prime powers $q \ge Q_0$ (including all prime fields $q = p \ge Q_0$). Against the uniform baseline $q > 10^{200}$ of Gou--Wang--Xu~\cite[Theorems~1.5--1.6]{GouWangXu2026}, Theorem~\ref{thm:goldbach}(i)--(ii) lowers the threshold to $2.74 \times 10^7$ (Uniform Goldbach) and $7.94 \times 10^6$ (Uniform Prime Pairs). Certified $Q_0$ values use Sawin's published AP bounds~\cite[Theorems~1.1--1.2]{Sawin2024} ($Q_1^{\mathrm{pub}}$) with our Segre Betti and hyperplane-excision bounds; `Inf.\ ($Q_1^{\mathrm{pub}}$)' and `Inf.\ ($Q_1^{\mathrm{ex}}$)' list the continuous infimum ceilings on the \emph{same} $\varepsilon \downarrow 0$ optimization domain under~\cite[Theorem~1.2]{Sawin2024} and Stirling-optimized~\cite[Lemma~8.15]{Sawin2024} respectively (fixed-$\varepsilon = 10^{-3}$ ceilings are reported in Remark~\ref{rem:exact-binom}).}
 \label{tab:summary}
-\begin{tabular}{llrrl}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrl}
 \toprule
-Result & Problem & Certified $Q_0$ & Cont.\ inf.\ (ceil.) & Split / chosen $\rho$ \\
+Result & Problem & Cert.\ $Q_0$ & Inf.\ ($Q_1^{\mathrm{pub}}$) & Inf.\ ($Q_1^{\mathrm{ex}}$) & Split / chosen parameter \\
 \midrule
-Theorem~\ref{thm:twins} & Small-rad.\ / fixed-$h$ twins & $6{,}044{,}486$ & $5{,}910{,}238$ & $(\frac{6}{7}, \frac{269}{315}, \frac{77}{16})$, $\varepsilon = \frac{1}{1000}$ \\
-Theorem~\ref{thm:goldbach} & Uniform Goldbach \& pairs & $72{,}919{,}398$ & $70{,}566{,}800$ & $(\frac{15}{17}, \frac{48}{85}, \frac{35}{4})$ \\
-Theorem~\ref{thm:small-rad} & Small-radical Goldbach & $21{,}304{,}655$ & $18{,}543{,}324$ & $(\frac{13}{15}, \frac{3}{5}, \frac{13}{2})$ \\
-Theorem~\ref{thm:short-chowla} & Short-int.\ Chowla ($s=1, \eta=\frac{1}{2}$) & $2{,}755{,}843$ & --- & $\rho = 2s/\eta = 4$ \\
-Theorem~\ref{thm:short-chowla} & Short-int.\ Chowla ($s=2, \eta=\frac{1}{2}$) & $50{,}387{,}561$ & --- & $\rho = 2s/\eta = 8$ \\
+Thm.~\ref{thm:twins} & Small-rad.\ / fixed-$h$ twins & $6{,}044{,}486$ & $5{,}944{,}234$ & $5{,}910{,}238$ & $(\frac{6}{7}, \frac{269}{315}, \rho{=}\frac{77}{16})$, $\varepsilon{=}\frac{1}{1000}$ \\
+Thm.~\ref{thm:goldbach}(i) & Uniform binary Goldbach & $27{,}435{,}716$ & $27{,}380{,}116$ & $27{,}257{,}240$ & $(\frac{7}{8}, \frac{45}{77}, u_0{=}\frac{3}{77})$ \\
+Thm.~\ref{thm:goldbach}(ii) & Uniform prime pairs & $7{,}936{,}316$ & $7{,}863{,}767$ & $7{,}820{,}348$ & $(\frac{25}{29}, \frac{429}{500}, u_0{=}\frac{27}{500})$, $\varepsilon{=}\frac{1}{1000}$ \\
+Thm.~\ref{thm:small-rad} & Small-radical Goldbach & $21{,}304{,}655$ & $18{,}631{,}200$ & $18{,}543{,}324$ & $(\frac{13}{15}, \frac{3}{5}, \rho{=}\frac{13}{2}, u_0{=}\frac{1}{24})$ \\
+Thm.~\ref{thm:short-chowla} & Short Chowla ($s{=}1, \eta{=}\frac{1}{2}$) & $2{,}755{,}843$ & --- & --- & $\rho = 2s/\eta = 4$ \\
+Thm.~\ref{thm:short-chowla} & Short Chowla ($s{=}2, \eta{=}\frac{1}{2}$) & $50{,}387{,}561$ & --- & --- & $\rho = 2s/\eta = 8$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=stealth, scale=0.92, transform shape]
+  % Left panel: Log10 threshold comparison (x in [0, 7.2])
+  \begin{scope}[xshift=0cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0, 4.18) {(a) Fixed-$q$ Threshold Collapse ($\log_{10} Q_0$)};
+    % Axes
+    \draw[->] (2.25, 0.35) -- (7.15, 0.35);
+    \draw (2.25, 0.35) -- (2.25, 3.55);
+    % X-ticks: map log10 in [6, 9] linearly to [2.4, 5.4], break, then 200 at 6.6
+    \foreach \v/\x in {6/2.4, 7/3.4, 8/4.4, 9/5.4} {
+      \draw (\x, 0.35) -- (\x, 0.27);
+      \node[below] at (\x, 0.27) {$10^{\v}$};
+    }
+    % Axis break
+    \draw[line width=0.6pt] (5.72, 0.25) -- (5.84, 0.45);
+    \draw[line width=0.6pt] (5.84, 0.25) -- (5.96, 0.45);
+    \draw (6.55, 0.35) -- (6.55, 0.27);
+    \node[below] at (6.55, 0.27) {$10^{200}$};
+    % Sawin-Shusterman p=3 reference line: log10(6165810) = 6.790 -> x = 3.19
+    \draw[densely dotted, gray!80!black, line width=0.7pt] (3.19, 0.35) -- (3.19, 3.45);
+    \node[anchor=south, text=gray!70!black, font=\tiny] at (3.22, 3.47) {SS22 ($p{=}3$: $6.17\text{M}$)};
+    % Bars (y = 3.05, 2.55, 2.05, 1.55, 1.05, 0.55)
+    % 1. GWX 2026: 10^200
+    \fill[gray!45] (2.25, 3.02) rectangle (5.74, 3.30);
+    \fill[gray!45] (5.90, 3.02) rectangle (6.55, 3.30);
+    \node[left] at (2.20, 3.16) {GWX 2026};
+    \node[right, font=\tiny] at (6.57, 3.16) {$10^{200}$};
+    % 2. Single-P^b Segre v1.0 certified threshold (72,919,398 -> 72.92M, log10=7.863 -> x=4.263)
+    \fill[blue!25] (2.25, 2.52) rectangle (4.26, 2.80);
+    \node[left] at (2.20, 2.66) {Single-$\PP^b$ GB};
+    \node[right, font=\tiny] at (4.29, 2.66) {v1.0 cert.\ ($72.92\text{M}$)};
+    % 3. Thm B(i) Uniform Goldbach (27.44M, log10=7.438 -> x=3.838)
+    \fill[blue!75!black] (2.25, 2.02) rectangle (3.84, 2.30);
+    \node[left] at (2.20, 2.16) {\textbf{Thm.~\ref{thm:goldbach}(i) GB}};
+    \node[right, font=\tiny] at (3.87, 2.16) {\textbf{$27.44\text{M}$}};
+    % 4. Thm C Small-Rad Goldbach (21.30M, log10=7.328 -> x=3.728)
+    \fill[teal!65!black] (2.25, 1.52) rectangle (3.73, 1.80);
+    \node[left] at (2.20, 1.66) {Thm.~\ref{thm:small-rad} SR-GB};
+    \node[right, font=\tiny] at (3.76, 1.66) {$21.30\text{M}$};
+    % 5. Thm B(ii) Uniform Prime Pairs (7.94M, log10=6.900 -> x=3.300)
+    \fill[orange!85!black] (2.25, 1.02) rectangle (3.30, 1.30);
+    \node[left] at (2.20, 1.16) {\textbf{Thm.~\ref{thm:goldbach}(ii) PP}};
+    \node[right, font=\tiny] at (3.33, 1.16) {\textbf{$7.94\text{M}$}};
+    % 6. Thm A Small-Rad Twins (6.04M, log10=6.781 -> x=3.181)
+    \fill[green!55!black] (2.25, 0.52) rectangle (3.18, 0.80);
+    \node[left] at (2.20, 0.66) {Thm.~\ref{thm:twins} Twins};
+    \node[right, font=\tiny] at (3.21, 0.66) {$6.04\text{M}$};
+  \end{scope}
+
+  % Right panel: Explicit delta_B(q) vs GWX 1/24 (x in [8.3, 15.6])
+  \begin{scope}[xshift=8.6cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (-0.25, 4.18) {(b) Power Saving $\delta_{\mathrm{B}}^{\mathrm{opt}}(q)$ vs.\ GWX $1/24$};
+    % Map x_axis = 0.0 + 6.5 * (log10(q) - 7) / 43 for log10(q) in [7, 50], plus right marker at 10^200 (x=6.8)
+    % Actually map u(L) = 1.6 * ln(L/7) / ln(200/7) * 4.0 -> clean log-log10 scale!
+    % Map x(L) = 6.5 * (ln(L) - ln(7)) / (ln(200) - ln(7)):
+    % L=7: 0.000, L=10: 0.692, L=14.284: 1.383, L=15.032: 1.482, L=20: 2.036, L=50: 3.812, L=100: 5.156, L=200: 6.500
+    % Map y(d) = 0.35 + 3.0 * (d / 0.09):
+    % d=0: 0.350, d=1/24=0.04167: 1.739, d=0.08028: 3.026, d=0.08042: 3.031, d=1/12=0.08333: 3.128
+    \draw[->] (0, 0.35) -- (6.85, 0.35) node[right, font=\tiny] {$\log_{10} q$};
+    \draw[->] (0, 0.35) -- (0, 3.48) node[above, font=\tiny] {$\delta_{\mathrm{B}}$};
+    % X-ticks
+    \foreach \lbl/\xx in {7.4/0.108, 10/0.692, 20/2.036, 50/3.812, 100/5.156, 200/6.500} {
+      \draw (\xx, 0.35) -- (\xx, 0.27);
+      \node[below, font=\tiny] at (\xx, 0.27) {\lbl};
+    }
+    % Y-ticks
+    \draw (0, 1.739) -- (-0.08, 1.739);
+    \node[left, font=\tiny] at (-0.08, 1.739) {$\frac{1}{24}$};
+    \draw (0, 3.128) -- (-0.08, 3.128);
+    \node[left, font=\tiny] at (-0.08, 3.128) {$\frac{1}{12}$};
+    % Horizontal reference lines
+    \draw[dashed, red!75!black, line width=0.7pt] (0, 1.739) -- (6.65, 1.739);
+    \node[above right, text=red!75!black, font=\tiny] at (4.45, 1.739) {GWX $\frac{1}{24}$ ($q{>}10^{200}$)};
+    \draw[densely dotted, teal!70!black, line width=0.7pt] (0, 3.128) -- (6.65, 3.128);
+    \node[above left, text=teal!70!black, font=\tiny] at (6.65, 3.128) {$\lim_{q\to\infty} \delta_{\mathrm{B}} = \frac{1}{12}$};
+    % Curve 1: Single-P^b optimized with separate rho_1, rho_2 and Q_1^pub (gray dashed; zero at x=0.222, crosses 1/24 at q=1.0760e15, x=1.482, ends at 3.026)
+    \draw[gray!75!black, densely dashed, line width=0.8pt] plot[smooth] coordinates {
+      (0.222, 0.350) (0.376, 0.586) (0.592, 0.876) (0.786, 1.105) (1.124, 1.445) (1.482, 1.739)
+      (1.663, 1.866) (2.036, 2.092) (2.822, 2.442) (3.812, 2.719) (5.156, 2.924) (6.500, 3.026)
+    };
+    % Curve 2: Hyperplane-Excision optimized (thick blue; zero at x=0.118, crosses 1/24 at q_*=1.92302e14, x=1.383, ends at 3.031)
+    \draw[blue!75!black, line width=1.15pt] plot[smooth] coordinates {
+      (0.118, 0.350) (0.283, 0.601) (0.487, 0.875) (0.692, 1.114) (1.045, 1.464) (1.383, 1.739)
+      (1.603, 1.892) (2.036, 2.144) (2.822, 2.475) (3.812, 2.738) (5.156, 2.933) (6.500, 3.031)
+    };
+    % Highlight crossover q_* = 1.92302e14 (log10=14.284 -> x=1.383, y=1.739)
+    \fill[blue!75!black] (1.383, 1.739) circle (1.6pt);
+    \draw[<-, blue!75!black, line width=0.5pt] (1.42, 1.66) -- (1.62, 1.02) node[right, font=\tiny, align=left] {$q_* \approx 1.92302{\times}10^{14}$\\cert.\ $1.924{\times}10^{14}$\\Lean $2{\times}10^{14}$};
+    % Highlight 10^200 point (x=6.500, y=3.031)
+    \fill[blue!75!black] (6.500, 3.031) circle (1.6pt);
+    \node[below left, text=blue!75!black, font=\tiny] at (6.500, 2.96) {$0.0804$ ($1.93\times$)};
+    % Compact legend (bottom-right whitespace, clear of 1/12 and 1/24 lines and q_* callout)
+    \draw[blue!75!black, line width=1.15pt] (4.55, 1.15) -- (4.95, 1.15) node[right, text=black, font=\tiny] {Hyperplane Excision};
+    \draw[gray!75!black, densely dashed, line width=0.8pt] (4.55, 0.80) -- (4.95, 0.80) node[right, text=black, font=\tiny] {Single-$\PP^b$ ($\rho_1,\rho_2$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Visual comparison of the fixed-$q$ threshold reductions (left, with the v1.0 single-$\PP^b$ certified bound $72{,}919{,}398$) and the explicit uniform binary Goldbach power-saving exponent $\delta_{\mathrm{B}}^{\mathrm{opt}}(q)$ versus Gou--Wang--Xu's $1/24$ benchmark (right, comparing Hyperplane Excision against separate-ratio single-$\PP^b$ optimization under $Q_1^{\mathrm{pub}}$, which crosses $1/24$ at $q \approx 1.0760 \times 10^{15}$).}
+\label{fig:thresholds-delta}
+\end{figure}
 
 \subsection*{Organization}
 Section~\ref{sec:progressions} records the squarefree progression estimates of Sawin~\cite{Sawin2024} together with the exact elementary formulas at modulus degree $m \in \{0, 1\}$, establishes the explicit singular-series truncation bound uniformly in $D$, and sets up the unified divisor-switching decomposition.
-Section~\ref{sec:bezout-bihom} constructs the augmented bilinear B\'ezout and fixed-$D_{\mathrm{rad}}$ modular-inverse system for both Case~I (binary/twin coprime-shifted families with fixed modulus $D$, including $p \mid n_i$, non-squarefree $D$, and constant $D \in \Fq^\times$) and Case~II (arbitrary-$s$ pairwise-coprime families with $D = 1$), and proves the explicit Segre $\cO(1,1)$ middle-Betti bound and non-asymptotic general-ratio Betti bound for all $\rho > \tfrac{3}{4}$, $L \ge 1$, $b \ge 2$.
-Section~\ref{sec:degeneration} proves the cohomological vanishing $H_c^i(U, \cL) = 0$ for $i > 2L - \kappa(L)$ ($\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$) in both Cases~I and~II via Das--Howe approximate inclusion--exclusion and $2$-adic d\'evissage.
-Section~\ref{sec:proofs} establishes uniform full-grid linear-defect bounds, the three-regime $D_0$-smooth M\"obius tail estimate with explicit quantitative radical slopes, and the arbitrary-$s$ Chowla residue-class reduction to complete the proofs of Theorems~\ref{thm:twins}--\ref{thm:short-chowla} and Corollaries~\ref{cor:twins-seq} and~\ref{cor:small-rad-seq}.
-Section~\ref{sec:barriers} proves the diagonal sieve wall for $s \ge 3$ prime tuples and summarizes the elementary Mirsky--Carlitz $k$-free regime.
+Section~\ref{sec:bezout-bihom} constructs the augmented bilinear B\'ezout and fixed-$D_{\mathrm{rad}}$ modular-inverse system for both Case~I and Case~II, proves the explicit Segre $\cO(1,1)$ middle-Betti bound and non-asymptotic general-ratio Betti bound, and establishes the Hyperplane-Arrangement Excision Lemma (Lemma~\ref{lem:hyperplane-excision}) cutting the radical multiplier from $(1+2u_0)^{2e_{\mathrm{rad}}}$ to $(1+u_0)^{e_{\mathrm{rad}}}$.
+Section~\ref{sec:degeneration} proves the cohomological vanishing $H_c^i(U, \cL) = 0$ for $i > 2L - \kappa(L)$ ($\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$) in both Cases~I and~II via Das--Howe approximate inclusion--exclusion and $2$-adic d\'evissage, yielding the upgraded Master Affine Bound (Corollary~\ref{cor:affine-master}).
+Section~\ref{sec:proofs} establishes uniform full-grid defect bounds, the three-regime $D_0$-smooth M\"obius tail estimate (including the uniform $\omega(h) = o_q(n)$ bound), the explicit power-saving exponent $\delta_{\mathrm{B}}(q)$, and the arbitrary-$s$ Chowla residue-class reduction to complete the proofs of Theorems~\ref{thm:twins}--\ref{thm:short-chowla} and Corollaries~\ref{cor:twins-seq}, \ref{cor:explicit-delta}, and~\ref{cor:small-rad-seq}.
+Section~\ref{sec:barriers} proves the diagonal sieve wall for $s \ge 3$ prime tuples, analyzes the rigidity of $\kappa(L) = \lfloor L/2 \rfloor - 1$ and the characteristic $p = 2$ obstructions, and summarizes the elementary Mirsky--Carlitz $k$-free regime.
 Section~\ref{sec:verification} documents the scope and outputs of the accompanying Python and Lean~4.36.0 verification artifacts.
 
 \section{Squarefree Progressions and Unified Divisor Switching}
@@ -339,7 +468,12 @@ By Sawin--Shusterman~\cite[Proposition~6.2]{SawinShusterman2022}, for every prim
 \sum_{j=1}^K j \sum_{\substack{C \in \M_j \\ (C, D) = 1}} \frac{\mu(C)}{\Phi(C)}
 = -\fS_q(D) + O_{q, \varepsilon}\!\left((q - 1)^{\varepsilon(K + \deg D) - K}\right).
 \end{equation}
-Indeed, this follows directly from Cauchy's integral formula without any characteristic restriction: writing $F_D(u) := \sum_{(C, D) = 1} \frac{\mu(C)}{\Phi(C)} u^{\deg C} = (1 - u) G_D(u)$ with $G_D(u) := \prod_{P \mid D} (1 - |P|^{-1} u^{\deg P})^{-1} \prod_{P \nmid D} \bigl(1 - \frac{u^{\deg P}}{|P|(|P|-1)(1 - |P|^{-1} u^{\deg P})}\bigr)$ gives $G_D(1) = \fS_q(D)$ and $\frac{u F_D'(u)}{1 - u} = -\frac{\fS_q(D)}{1 - u} + \frac{\fS_q(D) - u G_D(u)}{1 - u} + u G_D'(u)$.
+Indeed, this follows directly from Cauchy's integral formula without any characteristic restriction: writing $F_D(u) := \sum_{(C, D) = 1} \frac{\mu(C)}{\Phi(C)} u^{\deg C} = (1 - u) G_D(u)$ with
+\[
+G_D(u) := \prod_{P \mid D} \bigl(1 - |P|^{-1} u^{\deg P}\bigr)^{-1}
+          \prod_{P \nmid D} \left(1 - \frac{u^{\deg P}}{|P|(|P|-1)(1 - |P|^{-1} u^{\deg P})}\right)
+\]
+gives $G_D(1) = \fS_q(D)$ and $\frac{u F_D'(u)}{1 - u} = -\frac{\fS_q(D)}{1 - u} + \frac{\fS_q(D) - u G_D(u)}{1 - u} + u G_D'(u)$.
 On the slightly larger circle $|u| = R_1 := (q - 1)^{1 - \varepsilon/2} < q - 1$, the product over $P \nmid D$ is uniformly $O_{q, \varepsilon}(1)$ while $(1 - (R_1/q)^{\deg P})^{-1} \le (q - 1)^{(\varepsilon/2)\deg P}$ for all but finitely many irreducibles $P$ (depending only on $q, \varepsilon$), so $|G_D(u)| \ll_{q, \varepsilon} (q - 1)^{(\varepsilon/2)\deg D}$ uniformly in $D$ on $|u| \le R_1$.
 Applying Cauchy's derivative estimate on the disk $|u| \le R := (q - 1)^{1 - \varepsilon} < R_1$ (at distance $R_1 - R > 0$ depending only on $q, \varepsilon$) gives $|G_D'(u)| \ll_{q, \varepsilon} (q - 1)^{(\varepsilon/2)\deg D}$ on $|u| = R$, and Cauchy's coefficient estimate on $|u| = R$ yields~\eqref{eq:ss-prop62}.
 Now fix $\varepsilon := \frac{1}{20}$.
@@ -482,21 +616,21 @@ Applying Wan--Zhang~\cite[Construction~4.1.1 and Proposition~4.1.2]{WanZhang2026
 \]
 
 \emph{Step 2 (Bounding upper Betti numbers of $V^\circ_{\mathrm{gen}}(a, b)$).}
-Since $\cO_X(1, 1)$ is very ample, Jouanolou's Bertini theorem~\cite[Theorem~6.3(4)]{Jouanolou1983} applied to $X$, $D_0$, $D_1$, and $D_0 \cap D_1 \cong \PP^{a-1} \times \PP^{b-1}$ shows that $b$ sufficiently general sections of $\cO_X(1, 1)$ cut out smooth projective complete intersections $Z \subset X$ of dimension $a$, $Z_0 = Z \cap D_0 \subset D_0$ of dimension $a - 1 \ge 0$, and $Z_1 = Z \cap D_1 \subset D_1$ of dimension $a - 1 \ge 0$.
+Since $\cO_X(1, 1)$ is very ample, Jouanolou's Bertini smoothness theorem~\cite[Corollaire~I.6.11(2)]{Jouanolou1983} applied iteratively to the smooth projective varieties $X$, $D_0$, $D_1$, and $D_0 \cap D_1 \cong \PP^{a-1} \times \PP^{b-1}$ shows that $b$ sufficiently general sections of $\cO_X(1, 1)$ cut out smooth projective complete intersections $Z \subset X$ of dimension $a$, $Z_0 = Z \cap D_0 \subset D_0$ of dimension $a - 1 \ge 0$, and $Z_1 = Z \cap D_1 \subset D_1$ of dimension $a - 1 \ge 0$.
 For $Z_{01} := Z \cap D_0 \cap D_1$, we separate $a = 1$ from $a \ge 2$:
 \begin{itemize}
 \item \emph{Case $a = 1$}: Here $\dim(D_0 \cap D_1) = b - 1 < b$, so intersecting $b$ general sections of the very ample bundle $\cO(1, 1)|_{D_0 \cap D_1}$ gives $Z_{01} = \varnothing$ generically.
   Hence $Z_0 \cup Z_1 = Z_0 \sqcup Z_1$ is a disjoint union of finite sets of points, $H_c^1(Z_0 \sqcup Z_1) = 0$, and the compactly supported excision sequence for $V^\circ_{\mathrm{gen}}(1, b) = Z \setminus (Z_0 \sqcup Z_1)$ yields $H_c^2(V^\circ_{\mathrm{gen}}(1, b)) \cong H^2(Z)$.
   Since $\dim Z = 1$, projective Weak Lefschetz~\cite[Lemma~2.3.1]{WanZhang2026} and Poincar\'e duality give $\dim H^2(Z) = \dim H^0(Z) = \dim H^0(\PP^1 \times \PP^b) = 1$.
   By Artin vanishing~\cite[Corollaire~4.1.2]{BBD82}, $H_c^0(V^\circ_{\mathrm{gen}}(1, b)) = 0$, so
-  \[
+  \begin{align*}
   \dim H_c^1(V^\circ_{\mathrm{gen}}(1, b))
-  = -\chi_c(V^\circ_{\mathrm{gen}}(1, b)) + \dim H_c^2(V^\circ_{\mathrm{gen}}(1, b))
-  \le |\chi_c(V^\circ_{\mathrm{gen}}(1, b))| + 1
+  &= -\chi_c(V^\circ_{\mathrm{gen}}(1, b)) + \dim H_c^2(V^\circ_{\mathrm{gen}}(1, b)) \\
+  &\le |\chi_c(V^\circ_{\mathrm{gen}}(1, b))| + 1
   = |\chi_c(V^\circ_{\mathrm{gen}}(1, b))| + \left\lfloor \frac{(1 + 1)^2}{4} \right\rfloor.
-  \]
+  \end{align*}
 \item \emph{Case $a \ge 2$}: Here $\dim(D_0 \cap D_1) = a + b - 2 \ge b$, so $Z_{01}$ is a smooth projective complete intersection of dimension $a - 2 \ge 0$.
-  For any smooth complete intersection $W \subset \PP^{a'} \times \PP^{b'}$ of $b$ ample divisors with $d = \dim W \ge 0$, projective Weak Lefschetz~\cite[Lemma~2.3.1]{WanZhang2026} gives $H^t(\PP^{a'} \times \PP^{b'}) \xrightarrow{\sim} H^t(W)$ for $t < d$, and Poincar\'e duality gives $\dim H^e(W) = \dim H^{2d - e}(W) = \dim H^{2d - e}(\PP^{a'} \times \PP^{b'})$ for every $e > d$.
+  For any smooth complete intersection $W \subset \PP^{a'} \times \PP^{b'}$ of $b$ ample divisors with $d = \dim W \ge 0$, projective Weak Lefschetz~\cite[Lemma~2.3.1]{WanZhang2026} gives $H^t(\PP^{a'} \times \PP^{b'}) \xrightarrow{\sim} H^t(W)$ for $t < d$, and Poincar\'e duality gives $\dim H^e(W) = \dim H^{2d - e}(W)$ and hence $\dim H^e(W) = \dim H^{2d - e}(\PP^{a'} \times \PP^{b'})$ for every $e > d$.
   By the K\"unneth formula on $\PP^{a'} \times \PP^{b'}$, $\dim H^k(\PP^{a'} \times \PP^{b'}) = 0$ for odd $k$ and $\dim H^{2r}(\PP^{a'} \times \PP^{b'}) \le r + 1$ for $r \ge 0$.
   Applying this to $Z$ ($d = a$), $Z_0, Z_1$ ($d = a - 1$), and $Z_{01}$ ($d = a - 2$) gives, for every integer $m$ with $a + 1 \le 2m \le 2a$:
   \[
@@ -512,13 +646,12 @@ For $Z_{01} := Z \cap D_0 \cap D_1$, we separate $a = 1$ from $a \ge 2$:
   \dim H^{2m - 1}(Z_{01}) = 0.
   \]
   From the Mayer--Vietoris exact sequence $H^{e - 2}(Z_{01}) \to H^{e - 1}(Z_0 \cup Z_1) \to H^{e - 1}(Z_0) \oplus H^{e - 1}(Z_1)$ and the compactly supported excision sequence $H^{e - 1}(Z_0 \cup Z_1) \to H_c^e(V^\circ_{\mathrm{gen}}) \to H^e(Z)$ we obtain, for all $a + 1 \le e \le 2a$:
-  \[
-  \dim H_c^{2m}(V^\circ_{\mathrm{gen}}) \le (a - m) + (a - m + 1) = 2(a - m) + 1,
-  \qquad
-  \dim H_c^{2m + 1}(V^\circ_{\mathrm{gen}}) \le 2(a - m) + 0 = 2(a - m).
-  \]
+  \begin{align*}
+  \dim H_c^{2m}(V^\circ_{\mathrm{gen}}) &\le (a - m) + (a - m + 1) = 2(a - m) + 1, \\
+  \dim H_c^{2m + 1}(V^\circ_{\mathrm{gen}}) &\le 2(a - m) + 0 = 2(a - m).
+  \end{align*}
   By Artin vanishing~\cite[Corollaire~4.1.2]{BBD82} on the smooth affine variety $V^\circ_{\mathrm{gen}}$ of dimension $a$, $H_c^e(V^\circ_{\mathrm{gen}}) = 0$ for all $e < a$.
-  Solving $(-1)^a \chi_c(V^\circ_{\mathrm{gen}}) = \dim H_c^a(V^\circ_{\mathrm{gen}}) + \sum_{e = a + 1}^{2a} (-1)^{e - a} \dim H_c^e(V^\circ_{\mathrm{gen}})$ for $\dim H_c^a(V^\circ_{\mathrm{gen}})$ and dropping the non-positive terms ($e \equiv a \pmod 2$) gives
+  Expanding $(-1)^a \chi_c(V^\circ_{\mathrm{gen}}) = \sum_{e = a}^{2a} (-1)^{e - a} \dim H_c^e(V^\circ_{\mathrm{gen}})$ and dropping the non-positive terms ($e > a$, $e \equiv a \pmod 2$) gives
   \[
   \dim H_c^a(V^\circ_{\mathrm{gen}})
   \le \left|\chi_c(V^\circ_{\mathrm{gen}})\right| + \sum_{\substack{a + 1 \le e \le 2a \\ e \equiv a + 1 \pmod 2}} \dim H_c^e(V^\circ_{\mathrm{gen}}).
@@ -591,14 +724,19 @@ Inducting from $S_L^+ = 1 = |\chi_c(Y_L, \cL_L)|$ gives $S_0^+ \le \sum_{j=0}^L 
 \[
 b_0(U, \cL) = S_0^+ + S_0^- \le |\chi_c(Y_0, \cL_0)| + 2 \sum_{j=1}^L |\chi_c(Y_j, \cL_j)|.
 \]
-Next, on the finite \'etale $\mu_2$-cover $\pi_j\colon \widetilde{Y}_j \to Y_j$ defined by $z^2 = \prod_{i=1}^s \Disc_T(f_i(w))$ (unramified because $\prod_{i=1}^s \Disc_T(f_i) \in \cO(U)^\times$ and $p \ge 3$), we have $(\pi_j)_*\Qtwo \cong \Qtwo \oplus \cL_j$, and the deck involution $\sigma(w, z) = (w, -z)$ has order $2$ coprime to $p$ and acts freely ($(\widetilde{Y}_j)^\sigma = \varnothing$).
-By the Deligne--Lusztig fixed-point formula~\cite[Theorem~3.2]{DeligneLusztig1976}, $0 = \chi_c((\widetilde{Y}_j)^\sigma, \Qtwo) = \Tr(\sigma^* \mid H_c^*(\widetilde{Y}_j, \Qtwo)) = \chi_c(Y_j, \Qtwo) - \chi_c(Y_j, \cL_j)$, so $\chi_c(Y_j, \cL_j) = \chi_c(Y_j, \Qtwo)$.
-
-Furthermore, applying the same dualized affine Weak Lefschetz inequalities to the constant sheaf $\Qtwo$ on $Y_{L-a}$ ($\dim Y_{L-a} = a$, $0 \le a \le L$) gives, for every $0 \le r \le a$ (iterating the isomorphism $a - r - 1$ times and the surjection once when $r < a$):
+Next, on $Y_j$, because $\prod_{i=1}^s \Disc_T(f_i(w)) \in \cO(U)^\times$ and $p \ge 3$, the finite \'etale $\mu_2$-cover $z^2 = \prod_{i=1}^s \Disc_T(f_i(w))$ defines a rank-$1$ lisse $\Ztwo$-sheaf $\cE_j$ on $Y_j$ with monodromy in $\{\pm 1\} \subset \Ztwo^\times$, satisfying $\cE_j \otimes_{\Ztwo} \Qtwo \cong \cL_j$ and $\cE_j / 2\cE_j \cong \Ftwo_{Y_j}$ (since $-1 \equiv 1 \pmod 2$).
+For each $m \ge 1$, the short exact sequence $0 \to \cE_j / 2^{m-1}\cE_j \xrightarrow{\times 2} \cE_j / 2^m\cE_j \to \Ftwo_{Y_j} \to 0$ induces a compactly supported long exact sequence of finite abelian groups~\cite[Finitude]{DeligneSGA45}.
+Since finite groups satisfy the Mittag--Leffler condition, passing to $\varprojlim_m$ yields exact sequences of finitely generated $\Ztwo$-modules
 \[
-\dim H_c^{2a - r}(Y_{L-a}, \Qtwo) \le \dim H_c^r(Y_{L-r}, \Qtwo),
+0 \longrightarrow M_i / 2M_i \longrightarrow H_c^i(Y_j, \Ftwo) \longrightarrow M_{i+1}[2] \longrightarrow 0,
 \]
-whence $|\chi_c(Y_{L-a}, \Qtwo)| \le \sum_{r=0}^a \dim H_c^{2a - r}(Y_{L-a}, \Qtwo) \le \sum_{r=0}^a \dim H_c^r(Y_{L-r}, \Qtwo)$ (cf.\ \cite[Lemma~2.3.3]{WanZhang2026}).
+where $M_i := H_c^i(Y_j, \cE_j)$ vanishes outside $0 \le i \le 2d_j$.
+Because every finitely generated $\Ztwo$-module $M$ satisfies $\dim_{\Ftwo}(M/2M) - \dim_{\Ftwo}(M[2]) = \operatorname{rank}_{\Ztwo}(M)$ and $\operatorname{rank}_{\Ztwo}(M) = \dim_{\Qtwo}(M \otimes_{\Ztwo} \Qtwo)$, taking the alternating sum over $i$ and telescoping gives $\chi_c(Y_j, \cL_j) = \chi_c(Y_j, \Ftwo)$; repeating identically for the constant sheaf $\Ztwo_{Y_j}$ yields $\chi_c(Y_j, \Qtwo) = \chi_c(Y_j, \Ftwo)$, and hence $\chi_c(Y_j, \cL_j) = \chi_c(Y_j, \Qtwo)$.
+
+Furthermore, applying the same dualized affine Weak Lefschetz inequalities to the constant sheaf $\Qtwo$ on $Y_{L-a}$ ($\dim Y_{L-a} = a$, $0 \le a \le L$) gives, for every $0 \le r \le a$ (iterating the isomorphism $a - r - 1$ times and the surjection once when $r < a$), $\dim H_c^{2a - r}(Y_{L-a}, \Qtwo) \le \dim H_c^r(Y_{L-r}, \Qtwo)$, whence (cf.\ \cite[Lemma~2.3.3]{WanZhang2026})
+\[
+|\chi_c(Y_{L-a}, \Qtwo)| \le \sum_{r=0}^a \dim H_c^{2a - r}(Y_{L-a}, \Qtwo) \le \sum_{r=0}^a \dim H_c^r(Y_{L-r}, \Qtwo).
+\]
 Substituting $j = L - a$ and exchanging the double summation yields
 \begin{equation}
 \label{eq:slice-sum}
@@ -621,12 +759,61 @@ Substituting~\eqref{eq:chi-saddle} at $(u_0, v_0)$ into~\eqref{eq:slice-sum}, in
 Finally, since $\frac{2\rho}{2\rho - 1} > 1$, $b \le \rho L + C_0$ implies $(4\rho - 2)^L (\frac{2\rho}{2\rho - 1})^{2b} \le (\frac{2\rho}{2\rho - 1})^{2 C_0} \Lambda(\rho)^L$, giving~\eqref{eq:defect-b0}.
 \end{proof}
 
+In Case~I, encoding $\gcd(f_1(w), D_{\mathrm{rad}}) = 1$ via $e_{\mathrm{rad}}$ bilinear variables $E \in \A^{e_{\mathrm{rad}}}$ inside Proposition~\ref{prop:general-betti} incurs a factor of $(1 + 2u_0)^{2e_{\mathrm{rad}}} \approx e^{4u_0 e_{\mathrm{rad}}}$.
+Because $D_{\mathrm{rad}}(T)$ splits into linear factors over $k = \overline{\Fq}$, excising the corresponding $e_{\mathrm{rad}}$ affine hyperplanes directly in $\A^L_k$ cuts this factor to $(1 + u_0)^{e_{\mathrm{rad}}} \approx e^{u_0 e_{\mathrm{rad}}}$ with zero new external inputs.
+
+\begin{lemma}[Hyperplane-arrangement excision Betti bound]
+\label{lem:hyperplane-excision}
+In Case~I of Section~\ref{sec:bezout-bihom} with $U \ne \varnothing$, set $b_{\mathrm{bez}} := \sum_{i=1}^s (2n_i - 2) \ge 2$ and $e_{\mathrm{rad}} := \deg D_{\mathrm{rad}} \ge 0$.
+Then for every real $u_0 \in (0, 1)$, setting $C(u_0) := \frac{(1 + u_0)(1 + 2u_0)}{2u_0(1 - u_0)^3}$,
+\begin{equation}
+\label{eq:hyperplane-excision}
+b_0(U, \cL) \le \bigl(C(u_0) + (2L - 1)b_{\mathrm{bez}} + 3L^4\bigr)\, u_0^{-L}\, (1 + 2u_0)^{2 b_{\mathrm{bez}}}\, (1 + u_0)^{e_{\mathrm{rad}}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $Y := \{w \in \A^L_k : f_1(w), \dots, f_s(w) \text{ are squarefree in } k[T]\}$, so $U \subset Y$ and the rank-$1$ lisse $\Qtwo$-sheaf $\cL$ attached to $\sqrt{\prod_{i=1}^s \Disc_T(f_i(w))}$ is defined and lisse on all of $Y$.
+Write $D_{\mathrm{rad}}(T) = \prod_{t=1}^{e} (T - \alpha_t)$ over $k = \overline{\Fq}$ ($e := e_{\mathrm{rad}}$), so $U = Y \setminus \bigcup_{t=1}^{e} (Y \cap H_t)$, where $H_t := \{w \in \A^L_k : f_1(w)(\alpha_t) = 0\}$ is an affine hyperplane in $\A^L_k$ (since $\gcd(a_1, D) = 1 \implies a_1(\alpha_t) \ne 0$ and $L \ge 1$).
+For any affine subspace $H \subset \A^L_k$ of dimension $a \ge 0$ and any $0 \le r \le e$, set $V(H, r) := (Y \cap H) \setminus \bigcup_{t=1}^r H_t$ and $B(a, r) := \sup_{\dim H = a} b_0(V(H, r), \cL|_{V(H, r)})$.
+For $r \ge 1$, the compactly supported localization long exact sequence~\cite{DeligneSGA45} for $V(H, r) = V(H, r-1) \setminus (V(H \cap H_r, r-1))$ gives
+\[
+b_0(V(H, r), \cL) \le b_0(V(H, r-1), \cL) + b_0(V(H \cap H_r, r-1), \cL).
+\]
+If $H \subset H_r$, then $V(H, r) = \varnothing$ and the left-hand side is $0$; if $H \cap H_r = \varnothing$, the second term vanishes; otherwise $\dim(H \cap H_r) = a - 1$.
+Thus $B(a, r) \le B(a, r-1) + B(a - 1, r - 1)$ for all $a \ge 1, r \ge 1$, while $B(0, r) \le 1 = B(0, 0)$ (as $Y \ne \varnothing$ contains a point).
+Induction on $r$ yields $B(L, e) \le \sum_{k=0}^{\min(L, e)} \binom{e}{k} B(L - k, 0)$.
+
+Now fix any affine subspace $H \subset \A^L_k$ of dimension $a = L - k \ge 1$ with $Y \cap H \ne \varnothing$.
+Let $\Psi_{\mathrm{bez}}\colon \A^L_w \times \A^{b_{\mathrm{bez}}}_{A, B} \to \A^{b_{\mathrm{bez}}}$ be the $D = 1$ B\'ezout system of Lemma~\ref{lem:aug-bezout} (omitting $E$).
+Because $a_i, b_i$ depend only on $T$ and the Sylvester Jacobian $\partial \Psi_{\mathrm{bez}} / \partial(A, B)$ is invertible at every point of $Y \cap H$, every coordinate of $\Psi_{\mathrm{bez}}|_{H \times \A^{b_{\mathrm{bez}}}}$ is nonzero of bidegree $\le (1, 1)$ and realizes $Y \cap H \subset H \times \A^{b_{\mathrm{bez}}}$.
+Applying the slicing bound in the proof of Proposition~\ref{prop:general-betti} to $Y \cap H \subset H \cong \A^a_k$ at $(u_0, v_0)$ with $v_0 := \frac{1}{1 + 2u_0} \in (\frac{1}{3}, 1)$---where the universal rational identity (cleared-denominator certified in Lean~4.36.0)
+\begin{equation}
+\label{eq:he-saddle-id}
+\frac{u_0 + v_0 + 2u_0 v_0}{(1 - u_0 v_0)\, v_0} = (1 + 2u_0)^2
+\end{equation}
+and $\frac{1}{(1-u_0)(1-v_0)} \sum_{t=0}^\infty (2t + 1) u_0^t = \frac{(1+u_0)(1+2u_0)}{2u_0(1-u_0)^3} = C(u_0) > \frac{3}{2}$ hold---gives
+\[
+B(a, 0) \le C(u_0)\, u_0^{-a} (1 + 2u_0)^{2 b_{\mathrm{bez}}} + (2a - 1)b_{\mathrm{bez}} + 3a^4 \qquad (a \ge 1),
+\]
+while $B(0, 0) = 1 < C(u_0) u_0^0 (1 + 2u_0)^{2 b_{\mathrm{bez}}}$.
+Since $u_0^{-(L - k)} \ge 1$ for $0 \le k \le L$ and $(1 + 2u_0)^{2 b_{\mathrm{bez}}} \ge 1$, summing against $\binom{e}{k}$ and using $\sum_{k=0}^{\min(L, e)} \binom{e}{k} u_0^{-(L - k)} \le \sum_{k=0}^e \binom{e}{k} u_0^{-(L - k)} = u_0^{-L} (1 + u_0)^e$ gives~\eqref{eq:hyperplane-excision}.
+\end{proof}
+
+\begin{remark}[Why decoupling targets only $D_{\mathrm{rad}}$, not macroscopic B\'ezout blocks]
+\label{rem:multiproj-invariance}
+One might ask whether compactifying the $s$ disjoint B\'ezout blocks of $\Psi_{\mathrm{bez}}$ in a multi-projective product $\PP^a \times \prod_{j=1}^m \PP^{b_j}$ ($\sum b_j = b_{\mathrm{bez}}$) lowers the exponential base $\Lambda(\rho)$.
+By Gauss--Bonnet and the Lagrange--B\"urmann change of variables $u = x/(1-x)$, $v_j = y_j/(1-y_j)$, $(-1)^a \chi_c(V^\circ_{\mathrm{gen}}(a; b_1, \dots, b_m)) = [u^a]\, \frac{1}{1+u} \prod_{j=1}^m P_{b_j}(u)$ where $P_b(u) := [v^b]\, \frac{1}{1+v} \bigl(\frac{u+v+2uv}{1-uv}\bigr)^b$.
+Because the inner saddle $v^*(u) = \frac{1}{1+2u}$ is independent of $b_j$, Laplace's method gives $P_{b_j}(u) \asymp b_j^{-1/2} (1+2u)^{2b_j}$ for macroscopic blocks $b_j = \rho_j a \to \infty$, leaving the exponential base $\Lambda(\sum_{j=1}^m \rho_j)$ strictly invariant (yielding only a polynomial $\Theta_m(a^{-(m-1)/2})$ prefactor gain).
+By contrast, the modular-inverse block $f_1(w) E \equiv 1 \pmod{D_{\mathrm{rad}}}$ diagonalizes into $e_{\mathrm{rad}}$ rank-$1$ equations, where Lemma~\ref{lem:hyperplane-excision} genuinely cuts $(1 + 2u_0)^2$ down to $(1 + u_0)$.
+\end{remark}
+
 \section{Das--Howe Degeneration with Forbidden Coprimality Locus}
 \label{sec:degeneration}
 
-The underlying discriminant degeneration strategy in Proposition~\ref{prop:vanishing}---namely the linear deformation $g_i = f_i' + a_i v$, the all-squares fiber-acyclicity locus, the Hermite translation $h_H(T) = (v/H' \bmod H) H$ and $L - j$ dimension bound, finite configuration filtrations, Gysin/localization/Poincar\'e duality, and $2$-adic d\'evissage---was introduced in the prior preprint of Gou--Wang--Xu~\cite[Propositions~7.1--7.2 and \S\S7.4--7.5]{GouWangXu2026}.
+The underlying discriminant degeneration strategy in Proposition~\ref{prop:vanishing}---namely the linear deformation $g_i = f_i' + a_i v$, the all-squares fiber-acyclicity locus, the Hermite translation $h_H(T) = (v/H' \bmod H) H$ and $L - j$ dimension bound, finite configuration filtrations, Gysin, localization, Poincar\'e duality, and $2$-adic d\'evissage---was introduced in the prior preprint of Gou--Wang--Xu~\cite[Propositions~7.1--7.2 and \S\S7.4--7.5]{GouWangXu2026}.
 While Gou--Wang--Xu~\cite[Proposition~7.2]{GouWangXu2026} records the cutoff $\max(0, \lfloor L/2 \rfloor - 5)$, their~\cite[Proposition~7.1]{GouWangXu2026} accepts any valid $K$ satisfying the dimension bound $\dim I_{j, 0} \le L - j$ of~\cite[\S7.5]{GouWangXu2026} up to $2j \le L$ (with $j = K + 1$), so taking $K = \lfloor L/2 \rfloor - 1$ is already achievable in the overlapping binary setting of their~\S7.5 framework.
-Our self-contained proof below relies logically only on published inputs~\cite{DasHowe2024,DeligneSGA45,Deligne1980}, unifies Case~I (with $D_{\mathrm{rad}}$-compression) and arbitrary-$s$ Case~II, supplies an explicit $\Ztwo \to \Ftwo$ derived reduction with $\operatorname{supp}(\xi)$ poset homotopy and an explicit projection-formula filtered Gysin naturality argument, and records the explicit achievable truncation $\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$ (making no optimality claim).
+Our self-contained proof below relies logically only on published inputs~\cite{DasHowe2024,DeligneSGA45,Deligne1980}, unifies Case~I (with $D_{\mathrm{rad}}$-compression) and arbitrary-$s$ Case~II, supplies an explicit $\Ztwo \to \Ftwo$ derived reduction with $\operatorname{supp}(\xi)$ poset homotopy and an explicit projection-formula filtered Gysin naturality argument, and records the explicit achievable truncation $\kappa(L) = \max(0, \lfloor L/2 \rfloor - 1)$.
 
 \begin{proposition}[Cohomological vanishing on affine families in Cases~I and~II]
 \label{prop:vanishing}
@@ -668,7 +855,7 @@ Since $\sum_{i=1}^s \deg f_i(w) = r$, the Chinese Remainder Theorem implies that
 Each root $x \in k'$ of $f_i(w)$ of multiplicity $m_{i, x}$ contributes a factor $\Gm \times \A^{m_{i, x}-1}$ carrying $\chi_2^{m_{i, x}}$, and $H_c^*(\Gm, \chi_2) = 0$.
 Hence $H_c^*(W_w, \cE_{\Qtwo}|_{W_w}) = 0$ unless every $m_{i, x}$ is even, i.e., every $f_i(w)$ is a square in $k'[T]$, meaning $w$ lies in the closed all-squares locus $\cB \subset \A^L_w$.
 In particular, $\cB \subset \{w \in \A^L : f_1(w) \text{ is a square}\}$.
-If $n_1$ is odd, $\cB = \varnothing$; if $n_1 = 2m$ is even, then $m = n_1/2 \ge L/2$ (as $n_1 \ge \deg a_1 + L \ge L$), and differentiating $f_1(w) = h^2$ on Zariski tangent spaces ($\operatorname{char} k \ne 2$) gives $a_1 \dot{w} = 2 h \dot{h}$; since $\gcd(a_1, h) = 1$, $h \mid \dot{w}$, cutting out a tangent subspace of dimension $\le \max(0, L - m) \le \lfloor L/2 \rfloor$, whence $\dim \cB \le \lfloor L/2 \rfloor$.
+If $n_1$ is odd, $\cB = \varnothing$; if $n_1 = 2m$ is even, then $m = n_1/2 \ge L/2$ (as $n_1 \ge \deg a_1 + L \ge L$), and differentiating $f_1(w) = h^2$ on Zariski tangent spaces ($\operatorname{char} k \ne 2$) gives $a_1 \dot{w} = 2 h \dot{h}$; since $\gcd(a_1, h) = 1$, $h \mid \dot{w}$, cutting out a tangent subspace of dimension $\le \max(0, L - m) \le \lfloor L/2 \rfloor$, whence $\dim \cB \le \lfloor L/2 \rfloor$ (and in particular $\dim \cB \le 0$ whenever $n_1 \ge 2L$).
 By proper base change, $R\pi_!(\cE_{\Qtwo})$ is supported on $\cB$, and since every fiber $W_w \subset \A^r$ has dimension $\le r$, $R^b\pi_!(\cE_{\Qtwo}) = 0$ for $b > 2r$.
 The compactly supported Leray spectral sequence $E_2^{a, b} = H_c^a(\cB, R^b\pi_!(\cE_{\Qtwo})) \Rightarrow H_c^{a+b}(W, \cE_{\Qtwo})$ therefore yields $H_c^i(W, \cE_{\Qtwo}) = 0$ for all $i > 2r + 2\lfloor L/2 \rfloor$.
 Since $W$ is smooth of dimension $L + r$ and $\cE_{\Qtwo}$ is self-dual ($\cE_{\Qtwo}^\vee \cong \cE_{\Qtwo}$), Poincar\'e duality gives
@@ -680,12 +867,12 @@ H^a(W, \cE_{\Qtwo}) = 0 \qquad \text{for all } a < 2L - 2\lfloor L/2 \rfloor = 2
 
 \emph{Step 2 (Augmented incidence correspondence, translation trivialization, and dimension bound).}
 Define the closed incidence correspondence $Z \subset Y \times \A^1$ by
-\[
+\begin{multline*}
 Z := \bigl\{(w, v; x) \in Y \times \A^1 :
-  \bigl(\exists\, i \in \{1, \dots, s\},\; f_i(w)(x) = g_i(w, v)(x) = 0\bigr)
-  \;\text{ or }\;
+  \bigl(\exists\, i \in \{1, \dots, s\},\; f_i(w)(x) = g_i(w, v)(x) = 0\bigr) \\
+  \text{or }\;
   \bigl(D_{\mathrm{rad}}(x) = f_1(w)(x) = 0\bigr)\bigr\}.
-\]
+\end{multline*}
 (Replacing $D$ by $D_{\mathrm{rad}}$ leaves $Z^{\mathrm{red}}$ identical; when $e_{\mathrm{rad}} = 0$, in particular throughout Case~II, the second disjunct is empty.)
 Every point $(w, v; x) \in Z$ satisfies $\prod_{i=1}^s f_i(w)(x) = 0$, which is monic in $x$ of degree $r$ over $\cO(Y)$; hence the projection $Z \to Y$ is integral and of finite type, i.e., \emph{finite}.
 It is also \emph{surjective}: for any $(w, v) \in Y$, either $R(w, v) = 0$ (producing $i$ and $x$ with $f_i(w)(x) = g_i(w, v)(x) = 0$) or $\gcd(f_1(w), D) \ne 1$ (producing $x$ with $D_{\mathrm{rad}}(x) = f_1(w)(x) = 0$).
@@ -724,7 +911,7 @@ We first establish the restriction isomorphism for the \emph{constant} finite to
 To stay strictly within the coefficient range $A \in \{L, \cO_L\}$ of Das--Howe~\cite{DasHowe2024}, we construct the truncated zero-cycle tower first over $\cO_L = \Ztwo$ and pass to $\Ftwo$ via the derived mod-$2$ reduction distinguished triangle $\Ztwo \xrightarrow{\times 2} \Ztwo \to \Ftwo \xrightarrow{+1}$ (i.e., applying $(-) \otimes_{\Ztwo}^L \Ftwo \simeq \operatorname{Cone}(\times 2)$).
 \begin{enumerate}[label=\textup{(3\alph*)}, leftmargin=2.8em]
 \item \emph{Truncated zero-cycle complex, finite-fiber poset homotopy, and derived mod-$2$ reduction}: For each integer $0 \le j \le K$, let $\epsilon_{\le j}^Y\colon N\Gamma_Y^{\le j}(Z) \to Y$ be the $j$-truncated relative effective zero-cycle augmentation of Das--Howe~\cite{DasHowe2024} (with $N\Gamma_Y^{\le 0}(Z) = \varnothing$ and $\epsilon_Y := \epsilon_{\le K}^Y$).
-  Because $Z \to Y$ is finite surjective, every simplex of $N\Gamma_Y^{\le j}(Z)$ is finite (hence proper) over $Y$, so $R(\epsilon_{\le j}^Y)_* = R(\epsilon_{\le j}^Y)_!$.
+  Because $Z \to Y$ is finite surjective (hence projective, since $Z \subset Y \times \A^1 \subset Y \times \PP^1$ is closed, and satisfying condition~(AF)), every simplex of $N\Gamma_Y^{\le j}(Z)$ is finite (hence proper) over $Y$, so $R(\epsilon_{\le j}^Y)_* = R(\epsilon_{\le j}^Y)_!$.
   Define $A_{j,\Ztwo}^Y := R(\epsilon_{\le j}^Y)_* \Ztwo \in D_c^b(Y, \Ztwo)$ and $A_j^Y := R(\epsilon_{\le j}^Y)_* \Ftwo \in D_c^b(Y, \Ftwo)$ (with $A_{0,\Ztwo}^Y = 0$, $A_0^Y = 0$, $\cR_{\Ztwo}^{K, Y} := A_{K,\Ztwo}^Y$, and $\cR^{K, Y} := A_K^Y$).
   Applying the exact triangulated functor $R(\epsilon_{\le j}^Y)_*$ to $\Ztwo \xrightarrow{\times 2} \Ztwo \to \Ftwo \xrightarrow{+1}$ gives canonical isomorphisms $A_j^Y \simeq A_{j,\Ztwo}^Y \otimes_{\Ztwo}^L \Ftwo$, natural in $j$ and compatible with the augmentations $\Ztwo_Y \to A_{j,\Ztwo}^Y$ and $\Ftwo_Y \to A_j^Y$.
   Let $\mathcal{C}_{\Ztwo}^{K, Y} := \operatorname{Cone}(\Ztwo_Y \to \cR_{\Ztwo}^{K, Y}) \in D_c^b(Y, \Ztwo)$ and $\mathcal{C}^{K, Y} := \operatorname{Cone}(\Ftwo_Y \to \cR^{K, Y}) \in D_c^b(Y, \Ftwo)$; then $\mathcal{C}^{K, Y} \simeq \mathcal{C}_{\Ztwo}^{K, Y} \otimes_{\Ztwo}^L \Ftwo$ sits in the derived mod-$2$ reduction distinguished triangle
@@ -753,7 +940,11 @@ To stay strictly within the coefficient range $A \in \{L, \cO_L\}$ of Das--Howe~
   H_c^{q - 2r}(Y_0, \Ftwo) \xrightarrow{\;\sim\;} H_c^{q - 2r}(Y_0, \cR^{K, Y_0})
   \qquad \text{for all } q \ge 2L + 2r - K - 1.
   \]
-\item \emph{Explicit filtered Gysin morphism via projection formula and graded-piece isomorphism}: On $\bV \cong \A^r$, absolute cohomological purity for the origin $i_{\{0\}}\colon \{0\} \hookrightarrow \bV$ gives the purity counit $\gamma_{\bV}\colon i_{\{0\}*}\Ftwo_{\{0\}}(-r)[-2r] \to \Ftwo_{\bV}$ in $D_c^b(\bV, \Ftwo)$, which induces an isomorphism $H_c^{*-2r}(\{0\}, \Ftwo)(-r) \xrightarrow{\sim} H_c^*(\bV, \Ftwo)$ in every degree.
+\item \emph{Explicit filtered Gysin morphism via projection formula and graded-piece isomorphism}: On $\bV \cong \A^r$, absolute cohomological purity for $i_{\{0\}}\colon \{0\} \hookrightarrow \bV$ yields a purity counit
+  \[
+  \gamma_{\bV}\colon i_{\{0\}*}\Ftwo_{\{0\}}(-r)[-2r] \longrightarrow \Ftwo_{\bV}
+  \]
+  in $D_c^b(\bV, \Ftwo)$, inducing an isomorphism $H_c^{*-2r}(\{0\}, \Ftwo)(-r) \xrightarrow{\sim} H_c^*(\bV, \Ftwo)$ in every degree.
   Pulling $\gamma_{\bV}$ back along the smooth projection $\mathrm{pr}_2\colon X = \A^L_w \times_k \bV \to \bV$ yields the purity counit $\gamma_X\colon i_{0*}\Ftwo_{X_0}(-r)[-2r] \to \Ftwo_X$.
   Pulling $\gamma_X$ back along $i_Y\colon Y \hookrightarrow X$ via proper base change for the Cartesian square $(Y_0, Y, X_0, X)$ gives $\gamma_Y\colon i_* \Ftwo_{Y_0}(-r)[-2r] \to \Ftwo_Y$ in $D_c^b(Y, \Ftwo)$, where we write $i := i_{0,Y}\colon Y_0 \hookrightarrow Y$.
   For every truncation level $0 \le j \le K$, formation of $N\Gamma_Y^{\le j}(Z)$ commutes with base change along $i\colon Y_0 \hookrightarrow Y$ (as $Z_0 = Z \times_Y Y_0$), giving a Cartesian square with $N\Gamma_{Y_0}^{\le j}(Z_0) = N\Gamma_Y^{\le j}(Z) \times_Y Y_0$.
@@ -774,13 +965,13 @@ To stay strictly within the coefficient range $A \in \{L, \cO_L\}$ of Das--Howe~
   \]
   By functoriality of $(-) \otimes_{\Ftwo}^L \gamma_Y$, the morphisms $\gamma_j$ are automatically compatible with the augmentations $\Ftwo_Y \to A_j^Y$ (recovering $\gamma_Y$ on $\Ftwo_Y$) and with the restriction maps $A_j^Y \to A_{j-1}^Y$ ($1 \le j \le K$).
   In particular, setting $F_{j,\Ztwo}^Y := \operatorname{Fib}(A_{j,\Ztwo}^Y \to A_{j-1,\Ztwo}^Y)$ and $F_j^Y := \operatorname{Fib}(A_j^Y \to A_{j-1}^Y) \simeq F_{j,\Ztwo}^Y \otimes_{\Ztwo}^L \Ftwo$, tensoring the distinguished triangle $F_j^Y \to A_j^Y \to A_{j-1}^Y \xrightarrow{+1}$ in $D_c^b(Y, \Ftwo)$ with $\gamma_Y$ yields a morphism of distinguished triangles
-  \[
-  \bigl(i_* F_j^{Y_0}(-r)[-2r] \to i_* A_j^{Y_0}(-r)[-2r] \to i_* A_{j-1}^{Y_0}(-r)[-2r] \xrightarrow{+1}\bigr)
-  \;\xrightarrow{\;(\gamma_{F_j},\, \gamma_j,\, \gamma_{j-1})\;}\;
+  \begin{multline*}
+  \bigl(i_* F_j^{Y_0}(-r)[-2r] \to i_* A_j^{Y_0}(-r)[-2r] \to i_* A_{j-1}^{Y_0}(-r)[-2r] \xrightarrow{+1}\bigr) \\
+  \xrightarrow{\;(\gamma_{F_j},\, \gamma_j,\, \gamma_{j-1})\;}
   \bigl(F_j^Y \to A_j^Y \to A_{j-1}^Y \xrightarrow{+1}\bigr),
-  \]
+  \end{multline*}
   where $\gamma_{F_j} = \mathrm{id}_{F_j^Y} \otimes_{\Ftwo}^L \gamma_Y$.
-  Over $\cO_L = \Ztwo$, Das--Howe~\cite[Lemma~4.3.3 and Proposition~6.3.2]{DasHowe2024} provide canonical graded-piece isomorphisms $F_{j,\Ztwo}^Y \cong R(p_j)_!(\sgn_{\Ztwo})[1 - j]$ ($1 \le j \le K$) compatible with base change along $i\colon Y_0 \hookrightarrow Y$; applying $(-) \otimes_{\Ztwo}^L \Ftwo$ (which commutes with $R(p_j)_!$ by the projection formula for $R(p_j)_!$) yields
+  Over $\cO_L = \Ztwo$, Das--Howe~\cite[\S4.3 and Proposition~6.3.2]{DasHowe2024} (working directly over $\cO_L = \Ztwo$ via free $\mathfrak{S}_j$-torsor descent on $\Conf_Y^j(Z)$ without inverting $j!$) provide canonical graded-piece isomorphisms $F_{j,\Ztwo}^Y \cong R(p_j)_!(\sgn_{\Ztwo})[1 - j]$ ($1 \le j \le K$) compatible with base change along $i\colon Y_0 \hookrightarrow Y$; applying $(-) \otimes_{\Ztwo}^L \Ftwo$ (which commutes with $R(p_j)_!$ by the projection formula for $R(p_j)_!$) yields
   \[
   F_j^Y \;\cong\; R(p_j)_!(\sgn_{\Ftwo})[1 - j] \qquad (1 \le j \le K),
   \]
@@ -836,156 +1027,262 @@ Combining this with~\eqref{eq:W-van} gives $H^a(U, \cL) = 0$ for all $0 \le a \l
 Finally, Poincar\'e duality on the smooth $L$-dimensional variety $U$ ($H_c^i(U, \cL) \cong H^{2L - i}(U, \cL)^\vee(-L)$) yields $H_c^i(U, \cL) = 0$ for all $2L - i \le K - 1$, i.e., for all $i > 2L - K = 2L - \kappa(L)$, proving~\eqref{eq:vanishing}.
 \end{proof}
 
-Combining Proposition~\ref{prop:general-betti}, Proposition~\ref{prop:vanishing}, Pellet--Stickelberger's identity $\mu(f) = (-1)^{\deg f} \chi_2(\Disc_T(f))$, the Grothendieck--Lefschetz trace formula~\cite{DeligneSGA45}, and Deligne's Weil~II weight bound~\cite[Th\'eor\`eme~3.3.1]{Deligne1980} yields our master affine bound for both Cases~I and~II:
+Combining Proposition~\ref{prop:general-betti}, Lemma~\ref{lem:hyperplane-excision}, Proposition~\ref{prop:vanishing}, Pellet--Stickelberger's identity $\mu(f) = (-1)^{\deg f} \chi_2(\Disc_T(f))$, the Grothendieck--Lefschetz trace formula~\cite{DeligneSGA45}, and Deligne's Weil~II weight bound~\cite[Th\'eor\`eme~3.3.1]{Deligne1980} yields our master affine bounds for both Cases~I and~II:
 
-\begin{corollary}[Master bihomogeneous affine M\"obius bound]
+\begin{corollary}[Master bihomogeneous and hyperplane-excision affine M\"obius bounds]
 \label{cor:affine-master}
 Let $q$ be an odd prime power and let $f_1, \dots, f_s$ ($s \ge 1$) satisfy the hypotheses of either Case~I ($s \in \{1, 2\}$, arbitrary nonzero $D$) or Case~II (arbitrary $s \ge 1$, $D = 1$, $e_{\mathrm{rad}} = 0$, pairwise coprime) of Section~\ref{sec:bezout-bihom} over $\Fq$.
-Then for every real $\rho > \tfrac{3}{4}$ and every real $C_0$ with $b := \sum_{i=1}^s (2n_i - 2) + e_{\mathrm{rad}} \le \rho L + C_0$,
+Set $b_{\mathrm{bez}} := \sum_{i=1}^s (2n_i - 2) \ge 2$ and $b := b_{\mathrm{bez}} + e_{\mathrm{rad}}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{General-ratio Segre bound (Cases~I and~II)}: For every real $\rho > \tfrac{3}{4}$ and every real $C_0$ with $b \le \rho L + C_0$,
 \begin{equation}
 \label{eq:affine-master}
 \left|\sum_{\substack{w \in \Fq[T]_{<L} \\ (f_1(w), D) = 1}} \prod_{i=1}^s \mu(f_i(w))\right|
 \le \left(A_0(\rho) \left(\frac{2\rho}{2\rho - 1}\right)^{2 C_0} \Lambda(\rho)^L + (2L - 1)b + 3L^4\right) q^{\frac{3}{4}L + \frac{3}{4}}.
 \end{equation}
+\item \emph{Hyperplane-excision bound (Case~I)}: For every real $u_0 \in (0, 1)$,
+\begin{equation}
+\label{eq:affine-master-he}
+\left|\sum_{\substack{w \in \Fq[T]_{<L} \\ (f_1(w), D) = 1}} \prod_{i=1}^s \mu(f_i(w))\right|
+\le \bigl(C(u_0) + (2L - 1)b_{\mathrm{bez}} + 3L^4\bigr)\, u_0^{-L}\, (1 + 2u_0)^{2 b_{\mathrm{bez}}}\, (1 + u_0)^{e_{\mathrm{rad}}}\, q^{\frac{3}{4}L + \frac{3}{4}}.
+\end{equation}
+\end{enumerate}
 \end{corollary}
 
 \begin{proof}
 If $U = \varnothing$, the sum is $0$.
-Otherwise, $\cL$ is pure of weight $0$, so the trace formula, Deligne's weight bound, Proposition~\ref{prop:vanishing}, and Proposition~\ref{prop:general-betti} give
+Otherwise, $\cL$ is pure of weight $0$, so the trace formula, Deligne's weight bound, and Proposition~\ref{prop:vanishing} (on the unchanged open locus $U$) give
 \[
 \left|\sum_{w \in U(\Fq)} \Tr(\Frob_w \mid \cL)\right|
 \le \sum_{i=0}^{2L - \kappa(L)} \dim H_c^i(U, \cL)\, q^{i/2}
 \le b_0(U, \cL)\, q^{L - \frac{1}{2}\kappa(L)}.
 \]
-Since $4(L - \frac{1}{2}\kappa(L)) = 4L - 2\max(0, \lfloor L/2 \rfloor - 1) \le 3L + 3$ for every $L \ge 1$,~\eqref{eq:defect-b0} yields~\eqref{eq:affine-master}.
+Since $4(L - \frac{1}{2}\kappa(L)) = 4L - 2\max(0, \lfloor L/2 \rfloor - 1) \le 3L + 3$ for every $L \ge 1$, substituting~\eqref{eq:defect-b0} yields~\eqref{eq:affine-master} and substituting~\eqref{eq:hyperplane-excision} yields~\eqref{eq:affine-master-he}.
 \end{proof}
 
 \section{Proofs of Theorems~\ref{thm:twins}--\ref{thm:short-chowla}}
 \label{sec:proofs}
 
-\subsection{Full-grid linear-defect bounds and Theorems~\ref{thm:goldbach} and~\ref{thm:small-rad}}
-Fix rational parameters $(\theta, \beta, \rho)$ with $\theta \in (\tfrac{1}{2}, 1)$, $\beta \in (1 - \theta, \theta)$, and $\rho > 2$.
+\subsection{Full-grid defect bounds, Theorem~\ref{thm:goldbach}(i), Corollary~\ref{cor:explicit-delta}, and Theorem~\ref{thm:small-rad}}
+Fix rational parameters $(\theta, \beta)$ with $\theta \in (\tfrac{1}{2}, 1)$ and $\beta \in (1 - \theta, \theta)$.
 In $S_{\sigma, K, 1}^\times$~\eqref{eq:S1-def} and $S_{\sigma, K, 2}^\times$~\eqref{eq:S2-def}, the number of outer pairs $(B, Q) \in \M_{m-j} \times \M_k$ at fixed $(j, k)$ is at most $q^{m - j + k} = q^{n - L}$.
 On the first grid ($S_{\sigma, K, 1}^\times$: $K + 1 \le j \le m$, $1 \le k \le z$), we have $n_1 = j > \theta n$, $n_2 = n - k \ge n - z \ge (1 - \beta) n$, and $L = j - k - (m - n) \ge K + 1 - z - (m - n) > (\theta - \beta) n - (m - n)$.
 On the second grid ($S_{\sigma, K, 2}^\times$: $K + 1 \le j \le m$, $0 \le k \le n - 1 - z$), we have $n_1 = j > \theta n$, $n_2 = n - k \ge z + 1 > \beta n$, and $L \ge K + z - m + 2 > (\theta + \beta - 1) n - (m - n)$.
 Hence for any fixed admissible partition $(\theta, \beta)$, there exists $n_0 = n_0(\theta, \beta)$ such that for all $n \ge n_0$ (absorbing $n < n_0$ into $O_{q, \theta, \beta}(1)$), every valid grid point in both grids satisfies $n_1 \ge 2$, $n_2 \ge 2$, and $L \ge 1$.
-For the three explicit splits used in Theorems~\ref{thm:twins}, \ref{thm:goldbach}, and~\ref{thm:small-rad}, $K = \lfloor \theta n \rfloor$ and $z = \lfloor \beta n \rfloor$ are quasi-periodic with common periods $P = 315$, $85$, and $15$ respectively; advancing $n \mapsto n + P$ strictly increases $(L_{1,\min}, L_{2,\min}) := (K + 1 - z - (m - n),\, K + z - m + 2)$ by $(+1, +224)$ for Theorem~\ref{thm:twins}, $(+27, +38)$ for Theorem~\ref{thm:goldbach}, and $(+4, +7)$ for Theorem~\ref{thm:small-rad} (while strictly increasing $n_{1,\min}$ and $n_{2,\min}$).
-Checking one complete period $10 \le n < 10 + P$ therefore proves universally that $n_0 = 10$ suffices: every $n \ge 10$ satisfies $n_1 \ge 9$, $n_2 \ge 2$, and $L \ge 1$ everywhere on both grids, with exact global minima $(L_{1,\min}, L_{2,\min}) = (1, 8)$ for Theorem~\ref{thm:twins} (attaining $L_1 = 1$ at $(n, j, k) = (10, 9, 8)$), $(3, 4)$ and $(4, 5)$ for Theorem~\ref{thm:goldbach}(i)--(ii), and $(2, 5)$ for Theorem~\ref{thm:small-rad} (verified via exact full-period monotonicity and extreme-point checks through $n = 20{,}000$ in \texttt{python/verify\_goldbach\_twins.py}).
+For our explicit splits in Theorems~\ref{thm:twins}, \ref{thm:goldbach}(i), \ref{thm:goldbach}(ii), and~\ref{thm:small-rad}, $K = \lfloor \theta n \rfloor$ and $z = \lfloor \beta n \rfloor$ are quasi-periodic with common periods $P = 315$, $616$, $14{,}500$, and $15$ respectively; advancing $n \mapsto n + P$ strictly increases $(L_{1,\min}, L_{2,\min}) := (K + 1 - z - (m - n),\, K + z - m + 2)$ by $(+1, +224)$, $(+179, +283)$, $(+59, +10{,}441)$, and $(+4, +7)$ respectively (while strictly increasing $n_{1,\min}$ and $n_{2,\min}$).
+Checking one complete period $10 \le n < 10 + P$ therefore proves universally that $n_0 = 10$ suffices: every $n \ge 10$ satisfies $n_1 \ge 9$, $n_2 \ge 2$, and $L \ge 1$ everywhere on both grids, with exact global minima $(L_{1,\min}, L_{2,\min}) = (1, 8)$ for Theorem~\ref{thm:twins} (attaining $L_1 = 1$ at $(n, j, k) = (10, 9, 8)$), $(3, 4)$ for Theorem~\ref{thm:goldbach}(i), $(1, 8)$ for Theorem~\ref{thm:goldbach}(ii), and $(2, 5)$ for Theorem~\ref{thm:small-rad} (verified via exact full-period monotonicity and extreme-point checks through $n = 20{,}000$ in \texttt{python/\allowbreak verify\_\allowbreak goldbach\_\allowbreak twins.py}).
 
-We compute the \emph{exact linear defect} $b(j, k) - \rho L(j, k)$ across every valid $(j, k)$:
+We record both the linear defect (for Corollary~\ref{cor:affine-master}(i) with $\rho > 2$) and the hyperplane-excision log-defect (for Corollary~\ref{cor:affine-master}(ii) with $u_1, u_2 \in (0, 1)$):
 \begin{itemize}
-\item In $S_{\sigma, K, 1}^\times$ ($s = 1$, $K + 1 \le j \le m$, $1 \le k \le z$):
-  $b = 2j - 2 + e_{\mathrm{rad}}$ and $L = j - k - (m - n)$, so
-  \[
-  b - \rho L = (2 - \rho) j + \rho k + e_{\mathrm{rad}} + \rho(m - n) - 2.
-  \]
-  Because $2 - \rho < 0$, this is strictly decreasing in $j$ and strictly increasing in $k$; hence its global maximum over the entire grid occurs at $(j, k) = (K + 1, z)$!
-  Using $K + 1 > \theta n$ and $z \le \beta n$,
+\item \emph{Linear defect (for $\rho > 2$, $b = b_{\mathrm{bez}} + e_{\mathrm{rad}}$)}: In $S_{\sigma, K, 1}^\times$ ($s = 1$, $b_{\mathrm{bez}} = 2j - 2$), $b - \rho L = (2 - \rho)j + \rho k + e_{\mathrm{rad}} + \rho(m - n) - 2$ is maximized at $(K + 1, z)$, giving
   \begin{equation}
   \label{eq:defect-2a}
   b - \rho L < \bigl((2 - \rho)\theta + \rho \beta\bigr) n + e_{\mathrm{rad}} + \rho(m - n) - 2.
   \end{equation}
-\item In $S_{\sigma, K, 2}^\times$ ($s = 2$, $K + 1 \le j \le m$, $0 \le k \le n - 1 - z$):
-  $b = 2(j + n - k) - 4 + e_{\mathrm{rad}} = 2L + 2n + 2(m - n) - 4 + e_{\mathrm{rad}}$, so
-  \[
-  b - \rho L = (2 - \rho) L + 2n + 2(m - n) - 4 + e_{\mathrm{rad}}.
-  \]
-  Because $2 - \rho < 0$, this is strictly decreasing in $L$; its global maximum occurs at $L_{\min} = (K + 1) - (n - 1 - z) - (m - n) = K + z - m + 2 > (\theta + \beta - 1) n - (m - n)$, giving
+  In $S_{\sigma, K, 2}^\times$ ($s = 2$, $b_{\mathrm{bez}} = 2L + 2n + 2(m - n) - 4$), $b - \rho L = (2 - \rho)L + 2n + 2(m - n) - 4 + e_{\mathrm{rad}}$ is maximized at $L_{\min} = K + z - m + 2 > (\theta + \beta - 1)n - (m - n)$, giving
   \begin{equation}
   \label{eq:defect-2b}
   b - \rho L < \bigl((2 - \rho)(\theta + \beta - 1) + 2\bigr) n + e_{\mathrm{rad}} + \rho(m - n) - 4.
   \end{equation}
+\item \emph{Hyperplane-excision log-defect (for arbitrary $u_1, u_2 \in (0, 1)$)}: Define
+  \begin{equation}
+  \label{eq:he-bases}
+  M_1 := u_1^{-1} (1 + 2u_1)^{\frac{4\theta}{\theta - \beta}} (1 + u_1)^{\frac{1}{\theta - \beta}},
+  \qquad
+  M_2 := u_2^{-1} (1 + 2u_2)^{4 + \frac{4}{\theta + \beta - 1}} (1 + u_2)^{\frac{1}{\theta + \beta - 1}}.
+  \end{equation}
+  Since $\theta > \beta$ and $\theta + \beta > 1$, we have $\ln(M_1 u_1) = \frac{4\theta\ln(1+2u_1) + \ln(1+u_1)}{\theta - \beta} > 4\ln(1 + 2u_1)$ and $\ln(M_2 u_2) = 4\ln(1+2u_2) + \frac{4\ln(1+2u_2) + \ln(1+u_2)}{\theta + \beta - 1} > 4\ln(1 + 2u_2)$.
+  On Grid~1 ($s = 1$, $b_{\mathrm{bez}} = 2j - 2$, $e_{\mathrm{rad}} \le m$), the log-defect $\Delta_1(j, k) := (4j - 4)\ln(1+2u_1) + e_{\mathrm{rad}}\ln(1+u_1) - L\ln(M_1 u_1)$ has negative $j$-coefficient $4\ln(1+2u_1) - \ln(M_1 u_1) < 0$ and positive $k$-coefficient $\ln(M_1 u_1) > 0$, so its maximum over Grid~1 occurs at $(j, k) = (K + 1, z)$ where $K + 1 > \theta n$ and $z \le \beta n$.
+  Because the coefficient of $n$ cancels identically by~\eqref{eq:he-bases}, every $(j, k)$ on Grid~1 satisfies
+  \begin{equation}
+  \label{eq:he-grid1}
+  u_1^{-L}(1 + 2u_1)^{2b_{\mathrm{bez}}}(1 + u_1)^{e_{\mathrm{rad}}}
+  \le (M_1 u_1)^{m - n} (1 + u_1)^{m - n} (1 + 2u_1)^{-4}\, M_1^L.
+  \end{equation}
+  Similarly, on Grid~2 ($s = 2$, $b_{\mathrm{bez}} = 2L + 2n + 2(m - n) - 4$, $e_{\mathrm{rad}} \le m$), $\Delta_2(j, k) := (4L + 4n + 4(m - n) - 8)\ln(1+2u_2) + e_{\mathrm{rad}}\ln(1+u_2) - L\ln(M_2 u_2)$ is strictly decreasing in $L$, so evaluating at $L > (\theta + \beta - 1)n - (m - n)$ cancels the $n$-coefficient identically and yields
+  \begin{equation}
+  \label{eq:he-grid2}
+  u_2^{-L}(1 + 2u_2)^{2b_{\mathrm{bez}}}(1 + u_2)^{e_{\mathrm{rad}}}
+  \le (M_2 u_2)^{m - n} (1 + u_2)^{m - n} (1 + 2u_2)^{4(m - n) - 8}\, M_2^L.
+  \end{equation}
 \end{itemize}
 
-\begin{proof}[Proof of Theorem~\ref{thm:goldbach}]
-Choose the rational split $\theta = \frac{15}{17}$, $\beta = \frac{48}{85}$, and $\rho = \frac{35}{4}$.
-Using the Taylor-certified bound $e < \frac{27183}{10000}$ ($\sum_{k=0}^{12} \frac{1}{k!} + \frac{1}{12\cdot 12!} < \frac{27183}{10000}$), the final cleared-denominator integer inequalities $2^{17} \cdot 64 \cdot 27183^2 < 72{,}919{,}398 \cdot 10000^2$ and $35^{70} < 72{,}919{,}398 \cdot 33^{66}$ are formally certified in Lean~4.36.0 (\texttt{goldbach\_range1}, \texttt{goldbach\_range2}), while the intermediate decimal bounds below are verified in $60$-digit \texttt{Decimal} arithmetic by Python~\texttt{[V10]}:
+\begin{proof}[Proof of Theorem~\ref{thm:goldbach}(i) and Corollary~\ref{cor:explicit-delta}]
+For any admissible $(\theta, \beta, u_1, u_2)$ with $\delta_{\mathrm{B}}^{\mathrm{raw}} > 0$, we first verify Corollary~\ref{cor:explicit-delta}.
+In~\eqref{eq:short-div-final}, since $\delta_\Lambda = \frac{1}{2} - \frac{1}{2}\log_q Q_1(\theta) \in (0, \frac{1}{2})$ and $\theta \in (\frac{1}{2}, 1)$ implies $\frac{\theta}{2} > \frac{1}{4} > \frac{1 - \theta}{2}$ and hence $\frac{\theta}{2} > (1 - \theta)\delta_\Lambda$, the active short-divisor saving is $(1 - \theta)\delta_\Lambda$.
+On Grid~1 and Grid~2 ($\sigma = -1$, $m = d = n + 1$, $e_{\mathrm{rad}} \le n + 1$), applying Corollary~\ref{cor:affine-master}(ii) with~\eqref{eq:he-grid1}--\eqref{eq:he-grid2}, multiplying by at most $q^{n - L}$ choices of $(B, Q)$, and summing over the at most $mn$ pairs $(j, k)$ (with weights $jk, j(n-k) \le mn$) yields
+\[
+|S_{-1, K, 1}^\times| + |S_{-1, K, 2}^\times|
+\ll_{q, \theta, \beta, u_1, u_2} d^6 \Bigl(q^{d - 1 - (\theta - \beta)(\frac{1}{4} - \log_q M_1) d} + q^{d - 1 - (\theta + \beta - 1)(\frac{1}{4} - \log_q M_2) d}\Bigr).
+\]
+Combining with~\eqref{eq:coprime-drop},~\eqref{eq:short-div-final},~\eqref{eq:hyperbola-split}, and the prime-power bound $2d^2 q^{d/2}$ gives a total error bound of
+\[
+O_{q, \theta, \beta, u_1, u_2}\!\left(d^6 q^{(1 - \delta_{\mathrm{B}}^{\mathrm{raw}}) d}\right),
+\]
+which is $O_{q, \theta, \beta, u_1, u_2, \delta}(q^{(1-\delta)d})$ for every $\delta \in (0, \delta_{\mathrm{B}}^{\mathrm{raw}})$ (since $d^6 q^{-(\delta_{\mathrm{B}}^{\mathrm{raw}} - \delta)d}$ is bounded in terms of $\delta_{\mathrm{B}}^{\mathrm{raw}} - \delta$ and $q$), hence $O_{q, \delta}(q^{(1-\delta)d})$ for every $\delta < \delta_{\mathrm{B}}^{\mathrm{opt}}(q)$, and pure $O_q(q^{(1-\delta_0)d})$ once a fixed explicit split and $\delta_0 = \delta_0(q) < \delta_{\mathrm{B}}^{\mathrm{raw}}$ are chosen.
+
+For Theorem~\ref{thm:goldbach}(i), choose the rational split $\theta = \frac{7}{8}$, $\beta = \frac{45}{77}$, and $u_1 = u_2 = u_0 := \frac{3}{77}$ (period $616$, $\theta - \beta = \frac{179}{616}$, $\theta + \beta - 1 = \frac{283}{616}$).
+Using $e < \frac{27183}{10000}$, the cleared-denominator integer inequalities certifying $Q_1(\frac{7}{8}) < 27{,}435{,}716$, $M_1^4 < 27{,}435{,}716$, and $M_2^4 < 27{,}435{,}716$ are formally certified in Lean~4.36.0 (\texttt{uniform\_\allowbreak goldbach\_\allowbreak range1}, \texttt{uniform\_\allowbreak goldbach\_\allowbreak range2a\_\allowbreak he}, \texttt{uniform\_\allowbreak goldbach\_\allowbreak range2b\_\allowbreak he}), with $60$-digit \texttt{Decimal} values verified by Python~\texttt{[V10]}:
 \begin{align*}
-Q_1\!\left(\tfrac{15}{17}\right) &= 2^{17} \cdot 64\, e^2 < 2^{17} \cdot 64 \cdot \left(\tfrac{27183}{10000}\right)^2 < 61{,}984{,}724 < 72{,}919{,}398, \\
-\Lambda\!\left(\tfrac{35}{4}\right)^4 &= \frac{35^{70}}{33^{66}} < 72{,}919{,}397.67 < 72{,}919{,}398
+Q_1\!\left(\tfrac{7}{8}\right) &= 4^8 \left(\tfrac{15}{2}\right)^2 e^2 = 27{,}239{,}016.403\dots < 27{,}239{,}381 < 27{,}435{,}716, \\
+M_1^4 &= \left(\tfrac{77}{3}\right)^4 \left(\tfrac{83}{77}\right)^{\frac{8624}{179}} \left(\tfrac{80}{77}\right)^{\frac{2464}{179}} = 27{,}289{,}278.201\dots < 27{,}435{,}716, \\
+M_2^4 &= \left(\tfrac{77}{3}\right)^4 \left(\tfrac{83}{77}\right)^{\frac{14384}{283}} \left(\tfrac{80}{77}\right)^{\frac{2464}{283}} = 27{,}435{,}715.781\dots < 27{,}435{,}716.
 \end{align*}
-(with exact values $Q_1(\frac{15}{17}) = 61{,}983{,}895.10\dots$ and $\Lambda(\frac{35}{4})^4 = 72{,}919{,}397.661158\dots$).
-Hence for every odd prime power $q \ge 72{,}919{,}398$, both Theorem~\ref{thm:sawin-ap}(ii) (giving~\eqref{eq:short-div-final}) and $\delta_2 := \frac{1}{4} - \log_q \Lambda(\frac{35}{4}) > 0$ hold.
-For both $\sigma = -1$ ($m = n + 1$, $e_{\mathrm{rad}} \le n + 1$) and $\sigma = +1$ ($m = n$, $e_{\mathrm{rad}} \le n - 1$), evaluating~\eqref{eq:defect-2a} and~\eqref{eq:defect-2b} gives
-\[
-\bigl(2 - \tfrac{35}{4}\bigr)\tfrac{15}{17} + \tfrac{35}{4}\cdot\tfrac{48}{85} + 1 = -\tfrac{1}{68} < 0,
-\qquad
-\bigl(2 - \tfrac{35}{4}\bigr)\tfrac{38}{85} + 3 = -\tfrac{3}{170} < 0,
-\]
-so $b - \frac{35}{4} L \le \frac{31}{4}$ holds uniformly across \emph{every} valid $(j, k)$ pair for all $n \ge 10$!
-Applying Case~I of Corollary~\ref{cor:affine-master} with $C_0 = \frac{31}{4}$, multiplying by $q^{n - L}$ choices of $(B, Q)$, and summing over all at most $m n$ pairs $(j, k)$ (with weights $jk, j(n-k) \le mn$ and $L \ge \frac{27}{85} n - 1$) yields
-\[
-|S_{\sigma, K, 1}^\times| + |S_{\sigma, K, 2}^\times|
-\ll_q m^2 n^2 \left(q^{n - \delta_2 L} + L^4 q^{n - L/4}\right)
-\ll_q m^2 n^6\, q^{n - \frac{27}{85}\delta_2 n}.
-\]
-Combining with~\eqref{eq:coprime-drop},~\eqref{eq:short-div-final}, and~\eqref{eq:hyperbola-split} proves~\eqref{eq:thm-goldbach} for all $d \ge 3$ and~\eqref{eq:thm-unif-pairs} for all $n \ge 2$.
-For~\eqref{eq:thm-unif-pairs} at $n = 1$, every admissible nonzero $h$ with $\deg h < 1$ is a nonzero constant $h \in \Fq^\times$, for which $F, F + h \in \M_1$ are both irreducible for all $q$ choices of $F \in \M_1$; hence the left-hand side of~\eqref{eq:thm-unif-pairs} equals $q$, while $\fS_q(h) = \prod_P (1 - (|P|-1)^{-2}) \in (0, 1)$, so $|q - q\fS_q(h)| \le q = q^{\delta} q^{1-\delta} \ll_q q^{(1-\delta)n}$ is absorbed into $O_q(q^{(1-\delta)n})$, establishing~\eqref{eq:thm-unif-pairs} for all $n \ge 1$ (matching the full $n \ge 1$ scope of~\cite[Theorem~1.6]{GouWangXu2026}).
-Finally, prime powers $P^r$ with $2 \le r \le m$, $r \mid m$ (and similarly $2 \le r \le n$, $r \mid n$) contribute at most $2 \sum_{2 \le r \le m} m\, q^{m/r} \le 2 m^2 q^{m/2} = O(q^{(1-\delta)m})$ (since there are at most $\frac{r}{m} q^{m/r}$ monic irreducibles of degree $m/r$, each weighted by $\Lambda(P^r)\Lambda(G) \le \frac{m}{r}\cdot m$, and $\delta < \frac{1}{4}$), converting the von Mangoldt sums directly to counts of monic irreducible pairs.
+(An ultra-clean period-$24$ split $(\frac{7}{8}, \frac{7}{12}, \frac{7}{180})$ already certifies $q \ge 27{,}627{,}030$.)
+Hence $\delta_{\mathrm{B}}^{\mathrm{raw}} > 0$ for every odd prime power $q \ge 27{,}435{,}716$ (and the prime-power conversion $2 \sum_{2 \le r \le d} d\, q^{d/r} \le 2 d^2 q^{d/2}$ converts~\eqref{eq:thm-goldbach} directly to monic irreducible counts), proving Theorem~\ref{thm:goldbach}(i).
+
+For parts~(i)--(iii) of Corollary~\ref{cor:explicit-delta}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{One-dimensional global optimality reduction and crossover bracket}: Fix $q > 1$ and $\delta_0 > 0$.
+  For any $A > 4$ and $B > 1$, the base $M(u) := u^{-1}(1+2u)^A(1+u)^B$ on $(0, 1)$ satisfies
+  \[
+  \frac{d}{du}\ln M(u) = \frac{(2A + 2B - 2)u^2 + (2A + B - 3)u - 1}{u(1 + 2u)(1 + u)},
+  \]
+  whose quadratic numerator is $-1 < 0$ at $u = 0$ and $4A + 3B - 6 > 0$ at $u = 1$ with positive leading coefficient; hence $M(u)$ is strictly unimodal with a unique global minimum at the unique positive root $u^*(A, B) \in (0, 1)$.
+  Next, the short-divisor saving $f_1(\theta) := (1 - \theta)(\frac{1}{2} - \frac{1}{2}\log_q Q_1(\theta)) = \frac{1-\theta}{2} - \frac{1}{2\ln q}\bigl(\ln 4 + 2(1-\theta)\ln\frac{1+\theta}{2(1-\theta)} + 2(1-\theta)\bigr)$ satisfies $f_1''(\theta) = \frac{2}{\ln q}\bigl(\frac{1}{1-\theta^2} + \frac{1}{(1+\theta)^2}\bigr) > 0$ on $(0, 1)$ with $\lim_{\theta \to 1^-} f_1(\theta) = -\frac{\ln 4}{2\ln q} < 0$.
+  By strict convexity, $f_1$ is strictly decreasing on the entire region $\{\theta \in (0, 1) : f_1(\theta) \ge 0\}$, so any $\theta_+ \in (\frac{1}{2}, 1)$ with $f_1(\theta_+) < \delta_0$ forces every split achieving $\delta_{\mathrm{B}}^{\mathrm{raw}} \ge \delta_0$ to satisfy $\theta < \theta_+$.
+  Writing the two grid savings as $F_1(\theta, \beta, u_1) := (\theta - \beta)(\frac{1}{4} + \frac{\ln u_1}{\ln q}) - \frac{4\theta\ln(1+2u_1) + \ln(1+u_1)}{\ln q}$ and $F_2(\theta, \beta, u_2) := (\theta + \beta - 1)(\frac{1}{4} + \frac{\ln u_2 - 4\ln(1+2u_2)}{\ln q}) - \frac{4\ln(1+2u_2) + \ln(1+u_2)}{\ln q}$, positivity $F_1 > 0$ implies $\frac{1}{4} + \frac{\ln u_1}{\ln q} > \frac{4\ln(1+2u_1)}{\ln q} > 0$, whence $\frac{\partial F_1}{\partial \theta} > 0$ and $\frac{\partial F_1}{\partial \beta} < 0$; similarly $F_2 > 0$ implies $\frac{\partial F_2}{\partial \theta} = \frac{\partial F_2}{\partial \beta} > 0$.
+  Consequently, if $f_1(\theta_+) < \delta_0$ and at some $\beta_0 \in (1 - \theta_+, \theta_+)$ both optimal inner values satisfy the strict inequalities $g_1(\theta_+, \beta_0) := \max_{u_1} F_1(\theta_+, \beta_0, u_1) < \delta_0$ and $g_2(\theta_+, \beta_0) := \max_{u_2} F_2(\theta_+, \beta_0, u_2) < \delta_0$, set
+  \[
+  \eta := \max\bigl(f_1(\theta_+),\, g_1(\theta_+, \beta_0),\, g_2(\theta_+, \beta_0)\bigr) < \delta_0,
+  \qquad
+  \delta' := \frac{1}{2}\bigl(\max(\eta, 0) + \delta_0\bigr) \in (0, \delta_0).
+  \]
+  Because $f_1(\theta_+) \le \eta < \delta'$, any admissible $(\theta, \beta, u_1, u_2)$ with $\delta_{\mathrm{B}}^{\mathrm{raw}} \ge \delta' > 0$ must satisfy $\theta < \theta_+$ and $F_1, F_2 \ge \delta' > 0$; increasing $\theta$ to $\theta_+$ and moving $\beta$ to $\beta_0$ (downward on $F_1$ if $\beta \ge \beta_0$, upward on $F_2$ if $\beta \le \beta_0$) then gives $\min(F_1, F_2) < \max(g_1(\theta_+, \beta_0), g_2(\theta_+, \beta_0)) \le \eta < \delta'$, a contradiction.
+  Hence $\delta_{\mathrm{B}}^{\mathrm{raw}} < \delta'$ across \emph{all} admissible $(\theta, \beta, u_1, u_2)$, proving the strict supremum bound $\delta_{\mathrm{B}}^{\mathrm{opt}}(q) \le \delta' < \delta_0$.
+  To bridge the strict endpoint certificates to a unique continuous crossover, fix $c := \frac{1}{48}$ and any compact interval $[q_-, q_+] \subset (16, \infty)$ with $\delta_{\mathrm{B}}^{\mathrm{opt}}(q_-) > c$.
+  For every $q \in [q_-, q_+]$, any admissible tuple $(\theta, \beta, u_1, u_2)$ with $\delta_{\mathrm{B}}^{\mathrm{raw}}(q;\, \theta, \beta, u_1, u_2) \ge c$ satisfies $1 - \theta \ge 2c$, $\theta - \beta \ge 4c$, and $\theta + \beta - 1 \ge 4c$ (since $Q_1(\theta), M_1, M_2 > 1$, whence also $\theta \ge \frac{1}{2} + 4c$); replacing $u_i$ by the unique inner maximizer $u_i^*(\theta, \beta)$ only increases $F_i$, forcing $M_i < q^{1/4} \le q_+^{1/4}$ and hence $u_i^* > M_i^{-1} > q_+^{-1/4}$, while the quadratic optimality equation above (with $A > 4$ and $B > 1$, so $2A + B - 3 > 6$) yields $u_i^* < \frac{1}{6} < \frac{1}{2}$.
+  Thus $\delta_{\mathrm{B}}^{\mathrm{opt}}(q) = \max_{x \in K} \delta_{\mathrm{B}}^{\mathrm{raw}}(q;\, x)$ on $[q_-, q_+]$ over the fixed compact subset $K := \{(\theta, \beta, u_1, u_2) : 1 - \theta \ge 2c,\; \theta - \beta \ge 4c,\; \theta + \beta - 1 \ge 4c,\; q_+^{-1/4} \le u_1, u_2 \le \frac{1}{2}\}$ of the open admissible domain, where $\delta_{\mathrm{B}}^{\mathrm{raw}}(q;\, x)$ is jointly continuous and strictly increasing in $q$; hence $\delta_{\mathrm{B}}^{\mathrm{opt}}$ is continuous and strictly increasing on $[q_-, q_+]$ (and nondecreasing on all of $(1, \infty)$).
+  Executing the $1\mathrm{D}$ global certificate via exact \texttt{Fraction} directed rational-interval arithmetic (with explicit logarithm remainder envelopes and integer-square-root brackets in Python~\texttt{[V10]}) verifies $\delta_{\mathrm{B}}^{\mathrm{opt}}(q_-) > \frac{1}{48}$ and $\delta_{\mathrm{B}}^{\mathrm{opt}}(q_-) < \frac{1}{24} < \delta_{\mathrm{B}}^{\mathrm{opt}}(q_+)$ on $[q_-, q_+] = [1.923020 \times 10^{14},\; 1.923021 \times 10^{14}]$, so the intermediate value theorem yields a unique crossover with $\delta_{\mathrm{B}}^{\mathrm{opt}}(q_*) = \frac{1}{24}$ strictly inside
+  \[
+  q_* \in \bigl(1.923020 \times 10^{14},\; 1.923021 \times 10^{14}\bigr),
+  \qquad
+  q_* \approx 1.92302047122 \times 10^{14} = 10^{14.28398\dots}
+  \]
+  (and certifies global infeasibility $\delta_{\mathrm{B}}^{\mathrm{opt}}(q) < \frac{1}{24}$ at the actual prime $q = 192{,}301{,}000{,}000{,}007$, where $\theta_+ = 0.8486620180$ and $\beta_0 = 0.5153923710$ yield directed upper-bound margins $\approx -7.23 \times 10^{-9}$, $-7.07 \times 10^{-9}$, and $-7.06 \times 10^{-9}$ below $\frac{1}{24}$).
+  Consequently, the raw-exponent inequality $\delta_{\mathrm{B}}^{\mathrm{opt}}(q) > \frac{1}{24}$ holds precisely for $q > q_*$; in particular, for every odd prime power $q > q_*$, picking any admissible split with $\delta_{\mathrm{B}}^{\mathrm{raw}} > \frac{1}{24}$ absorbs the $d^6$ factor and yields pure $O_q(q^{23d/24})$ error.
+  In particular, at $(\theta, \beta, u_1, u_2) = (0.84866201,\allowbreak 0.51539237,\allowbreak \frac{45}{968},\allowbreak \frac{26}{801})$, all three terms in~\eqref{eq:delta-B-raw} exceed $\frac{1}{24}$ at $q = 1.924 \times 10^{14}$ with directed rational-interval lower-bound margin $> 5.28 \times 10^{-7}$ (verified in~\texttt{[V10]}), certifying pure $O_q(q^{23d/24})$ error for all odd prime powers $q \ge 1.924 \times 10^{14}$.
+  Moreover, at the clean rational split $(\theta, \beta, u_1, u_2) = (\frac{28}{33}, \frac{17}{33}, \frac{1}{22}, \frac{1}{31})$, we have $1 - \theta = \frac{5}{33}$, $\theta - \beta = \frac{1}{3}$, and $\theta + \beta - 1 = \frac{4}{11}$, so $\delta_{\mathrm{B}}^{\mathrm{raw}} > \frac{1}{24}$ is equivalent to $Q_1(\frac{28}{33})^{20} < q^9$, $M_1^{88} < q^{11}$, and $M_2^{96} < q^{13}$, all three of which are formally certified at $q = 2 \times 10^{14}$ in Lean~4.36.0 (\texttt{explicit\_\allowbreak delta\_\allowbreak beats\_\allowbreak gwx\_\allowbreak at\_\allowbreak 2e14}), yielding $\delta_{\mathrm{B}}^{\mathrm{raw}}(2 \times 10^{14}) = 0.04166755\dots > \frac{1}{24}$ and pure $O_q(q^{23d/24})$ for all odd prime powers $q \ge 2 \times 10^{14}$.
+  (Without hyperplane excision, single-$\PP^b$ optimization under $Q_1^{\mathrm{pub}}$ with separate ratios $\rho_1 = \frac{2\theta+1}{\theta-\beta}$ and $\rho_2 = 2 + \frac{3}{\theta+\beta-1}$ beats $\frac{1}{24}$ for all $q > 1.0760 \times 10^{15}$, plotted in Figure~\ref{fig:thresholds-delta}(b), whereas restricting to a single shared ratio $\rho = \max(\rho_1, \rho_2)$ gives the more conservative crossing $q > 2.8095 \times 10^{15}$; both crossovers are rigorously bracketed via directed rational-interval certificates in~\texttt{[V10]}.)
+\item At the continuous real threshold parameter $q_0 = 10^{200} = 2^{200} 5^{200}$, $60$-digit optimization gives $\delta_{\mathrm{B}}^{\mathrm{opt}}(10^{200}) = 0.08042145\dots > 0.0804$ (over $1.93\times$ the saving $\frac{1}{24}$); by monotonicity in $q$, the fixed rational split $(0.83419508,\allowbreak 0.50064818,\allowbreak \frac{7}{148},\allowbreak \frac{30}{989})$ (certified $> 0.0804$ via directed rational-interval arithmetic in~\texttt{[V10]}) yields pure $O_q(q^{0.9196 d})$ for all odd prime powers $q \ge 10^{200}$, while the simple rational split $(\frac{5}{6}, \frac{1}{2}, \frac{1}{21}, \frac{1}{33})$ satisfies $Q_1(\frac{5}{6})^{25} < 10^{200}$, $M_1^{100} < 10^{200}$, and $M_2^{100} < 10^{200}$ (formally certified in Lean~4.36.0, \texttt{explicit\_\allowbreak delta\_\allowbreak at\_\allowbreak 1e200\_\allowbreak exceeds\_\allowbreak two\_\allowbreak twentyfifths}), certifying pure $O_q(q^{23d/25})$ ($\delta_{\mathrm{B}}^{\mathrm{raw}} > \frac{2}{25} = 0.08$) for all odd prime powers $q \ge 10^{200}$.
+\item Letting $q \to \infty$ in~\eqref{eq:delta-B-raw}, every admissible $(\theta, \beta, u_1, u_2)$ satisfies
+  \[
+  \delta_{\mathrm{B}}^{\mathrm{raw}}(q;\, \theta, \beta, u_1, u_2)
+  \le \min\!\left(\frac{1-\theta}{2},\; \frac{\theta-\beta}{4},\; \frac{\theta+\beta-1}{4}\right)
+  \le \frac{1}{3}\left(\frac{1-\theta}{2} + \frac{\theta-\beta}{4} + \frac{\theta+\beta-1}{4}\right)
+  = \frac{1}{12},
+  \]
+  while fixing $(\theta, \beta, u_1, u_2) = (\frac{5}{6}, \frac{1}{2}, \frac{1}{21}, \frac{1}{33})$ and sending $q \to \infty$ attains the limit $\frac{1}{12}$, so $\lim_{q \to \infty} \delta_{\mathrm{B}}^{\mathrm{opt}}(q) = \frac{1}{12}$.
+  For uniform prime pairs (Theorem~\ref{thm:goldbach}(ii) below), across all admissible $\theta \in (\frac{1}{2}, 1)$, $\beta \in (1 - \theta, \theta)$, $u_0 \in (0, 1)$, and $\varepsilon \in (0, \theta - \beta)$ (so $\theta_1(\varepsilon) := \frac{\beta}{\theta - \varepsilon} \in (0, 1)$), combining Range~1 ($Q_1$), Regimes~I--III of the $D_0$-smooth M\"obius decomposition on Grid~1 ($Q_\mu(\theta_1(\varepsilon))$, Rankin saving $\frac{\varepsilon}{2}$, and Regime~III saving $\frac{\theta-\beta}{2}$, with all $\omega(h) = o_q(n)$ factors absorbed into any strictly smaller exponent), and Grid~2 ($M_2$) defines
+  \begin{equation}
+  \label{eq:delta-PP-raw}
+  \begin{aligned}
+  \delta_{\mathrm{PP}}^{\mathrm{raw}}(q;\, \theta, \beta, u_0, \varepsilon)
+  := \min\!\Bigl(&
+    (1 - \theta)\bigl(\tfrac{1}{2} - \tfrac{1}{2}\log_q Q_1(\theta)\bigr),\;
+    (\theta - \beta)\bigl(\tfrac{1}{2} - \tfrac{1}{2}\log_q Q_\mu(\theta_1(\varepsilon))\bigr), \\
+    &\tfrac{\varepsilon}{2},\;
+    \tfrac{\theta - \beta}{2},\;
+    (\theta + \beta - 1)\bigl(\tfrac{1}{4} - \log_q M_2\bigr)
+  \Bigr)
+  \end{aligned}
+  \end{equation}
+  and $\delta_{\mathrm{PP}}^{\mathrm{opt}}(q) := \sup_{\theta, \beta, u_0, \varepsilon} \delta_{\mathrm{PP}}^{\mathrm{raw}}(q;\, \theta, \beta, u_0, \varepsilon)$.
+  Every admissible tuple satisfies the linear upper bound
+  \[
+  \delta_{\mathrm{PP}}^{\mathrm{raw}}(q;\, \theta, \beta, u_0, \varepsilon)
+  \le \min\!\left(\frac{1 - \theta}{2},\; \frac{\theta - \beta}{2},\; \frac{\theta + \beta - 1}{4}\right)
+  \le \frac{2}{5}\cdot\frac{1-\theta}{2} + \frac{1}{5}\cdot\frac{\theta-\beta}{2} + \frac{2}{5}\cdot\frac{\theta+\beta-1}{4} = \frac{1}{10},
+  \]
+  so $\limsup_{q \to \infty} \delta_{\mathrm{PP}}^{\mathrm{opt}}(q) \le \frac{1}{10}$.
+  Conversely, fix $(\theta, \beta, u_0) = (\frac{4}{5}, \frac{3}{5}, \frac{1}{20})$ and choose \emph{any} fixed $\varepsilon \in (0, \theta - \beta) = (0, \frac{1}{5})$, so that $\theta_1(\varepsilon) = \frac{3/5}{4/5 - \varepsilon} < 1$ and $Q_1(\frac{4}{5}), Q_\mu(\theta_1(\varepsilon)), M_2$ are finite constants depending only on $\varepsilon$.
+  Sending $q \to \infty$ \emph{first} for this fixed $\varepsilon$ yields
+  \[
+  \liminf_{q \to \infty} \delta_{\mathrm{PP}}^{\mathrm{opt}}(q)
+  \ge \lim_{q \to \infty} \delta_{\mathrm{PP}}^{\mathrm{raw}}\!\left(q;\, \tfrac{4}{5}, \tfrac{3}{5}, \tfrac{1}{20}, \varepsilon\right)
+  = \min\!\left(\tfrac{1}{10},\; \tfrac{1}{10},\; \tfrac{\varepsilon}{2},\; \tfrac{1}{10},\; \tfrac{1}{10}\right)
+  = \frac{\varepsilon}{2}.
+  \]
+  Taking the supremum over $\varepsilon \in (0, \frac{1}{5})$ (letting $\varepsilon \uparrow \frac{1}{5}^-$ \emph{after} $q \to \infty$) yields the matching bound $\liminf_{q \to \infty} \delta_{\mathrm{PP}}^{\mathrm{opt}}(q) \ge \frac{1}{10}$, establishing $\lim_{q \to \infty} \delta_{\mathrm{PP}}^{\mathrm{opt}}(q) = \frac{1}{10}$.
+\end{enumerate}
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:small-rad} and Corollary~\ref{cor:small-rad-seq}]
-Choose $\theta = \frac{13}{15}$, $\beta = \frac{3}{5}$, and $\rho = \frac{13}{2}$.
-Using $e < \frac{27183}{10000}$, the final cleared-denominator integer inequalities $2^{15} \cdot 49 \cdot 27183^2 < 21{,}304{,}655 \cdot 10000^2$ and $24^4 \cdot 13^{52} < 21{,}304{,}655 \cdot 12^{52}$ are certified in Lean~4.36.0 (\texttt{small\_radical\_goldbach\_cert}), while the intermediate decimal bounds below are verified in $60$-digit \texttt{Decimal} arithmetic by Python~\texttt{[V10]}:
+Choose $\theta = \frac{13}{15}$, $\beta = \frac{3}{5}$, $\rho = \frac{13}{2}$, and $u_0 := \frac{1}{4\rho - 2} = \frac{1}{24}$.
+Using $e < \frac{27183}{10000}$, the final cleared-denominator integer inequalities $2^{15} \cdot 49 \cdot 27183^2 < 21{,}304{,}655 \cdot 10000^2$ and $24^4 \cdot 13^{52} < 21{,}304{,}655 \cdot 12^{52}$ (together with the slope-boost bounds $13^{50} \cdot 24^{98} > 12^{50} \cdot 25^{98}$ and $13^{100} \cdot 24^{197} < 12^{100} \cdot 25^{197}$, certifying $\frac{2\ln(13/12)}{\ln(25/24)} \in (3.92, 3.93)$) are certified in Lean~4.36.0 (\texttt{small\_\allowbreak radical\_\allowbreak goldbach\_\allowbreak cert}), while the intermediate decimal bounds below are verified in $60$-digit \texttt{Decimal} arithmetic by Python~\texttt{[V10]}:
 \begin{align*}
 Q_1\!\left(\tfrac{13}{15}\right) &= 2^{15} \cdot 49\, e^2 < 2^{15} \cdot 49 \cdot \left(\tfrac{27183}{10000}\right)^2 < 11{,}864{,}264 < 21{,}304{,}655, \\
 \Lambda\!\left(\tfrac{13}{2}\right)^4 &= 24^4 \left(\tfrac{13}{12}\right)^{52} < 21{,}304{,}654.34 < 21{,}304{,}655
 \end{align*}
 (with exact values $Q_1(\frac{13}{15}) = 11{,}864{,}104.92\dots$ and $\Lambda(\frac{13}{2})^4 = 21{,}304{,}654.339821\dots$).
-Hence for every odd prime power $q \ge 21{,}304{,}655$, both $\delta_\Lambda > 0$ in~\eqref{eq:short-div-final} and $\delta_2 := \frac{1}{4} - \log_q \Lambda(\frac{13}{2}) > 0$ hold, so $\alpha_0^{\mathrm{SR}}(q) = \frac{\delta_2}{15 \log_q(13/12)} > 0$.
-In~\eqref{eq:defect-2a} and~\eqref{eq:defect-2b} (with $\sigma = -1$, $m = d = n + 1$, $n \ge 10$, absorbing $3 \le d \le 10$ into $O_q(1)$), we have $(2 - \frac{13}{2})\frac{13}{15} + \frac{13}{2}\cdot\frac{3}{5} = 0$ and $(2 - \frac{13}{2})\frac{7}{15} + 2 = -\frac{1}{10} < 0$, so $b - \frac{13}{2} L \le e_{\mathrm{rad}} + \frac{9}{2}$ uniformly across every valid $(j, k)$, while $L > \frac{4}{15} n - 1$ everywhere on the grid.
-Applying Case~I of Corollary~\ref{cor:affine-master} with $C_0 = e_{\mathrm{rad}} + \frac{9}{2}$ gives
+Hence for every odd prime power $q \ge 21{,}304{,}655$, both $\delta_\Lambda > 0$ in~\eqref{eq:short-div-final} and $\delta_2 := \frac{1}{4} - \log_q \Lambda(\frac{13}{2}) > 0$ hold, so $\alpha_0^{\mathrm{SR}}(q) = \frac{2\delta_2}{15 \log_q(25/24)} > 0$.
+In~\eqref{eq:defect-2a} and~\eqref{eq:defect-2b} applied to $b_{\mathrm{bez}}$ alone (setting $e_{\mathrm{rad}} = 0$ in the linear defect, with $\sigma = -1$, $m = d = n + 1$, $n \ge 10$, absorbing $3 \le d \le 10$ into $O_q(1)$), we have $(2 - \frac{13}{2})\frac{13}{15} + \frac{13}{2}\cdot\frac{3}{5} = 0$ and $(2 - \frac{13}{2})\frac{7}{15} + 2 = -\frac{1}{10} < 0$, so $b_{\mathrm{bez}} - \frac{13}{2} L \le \frac{9}{2}$ uniformly across every valid $(j, k)$, while $L > \frac{4}{15} n - 1$ everywhere on the grid.
+Since $u_0^{-1} = 24$ and $1 + 2u_0 = \frac{13}{12}$, we have $u_0^{-L} (1 + 2u_0)^{2 b_{\mathrm{bez}}} \le (\frac{13}{12})^9 \Lambda(\frac{13}{2})^L$, while $(1 + u_0)^{e_{\mathrm{rad}}} = (\frac{25}{24})^{e_{\mathrm{rad}}}$.
+Applying Case~I of Corollary~\ref{cor:affine-master}(ii) at $u_0 = \frac{1}{24}$ therefore gives
 \[
 |S_{-1, K, 1}^\times| + |S_{-1, K, 2}^\times|
-\ll_q d^6 \left(\left(\frac{13}{12}\right)^{2 e_{\mathrm{rad}} + 9} q^{d - 1 - \frac{4}{15}\delta_2 d} + q^{d - 1 - \frac{1}{15} d}\right),
+\ll_q d^6 \left(\frac{25}{24}\right)^{e_{\mathrm{rad}}} q^{d - 1 - \frac{4}{15}\delta_2 d},
 \]
 with implied constant depending only on $q$.
 Whenever $e_{\mathrm{rad}} = \deg \rad(N) \le \alpha_0^{\mathrm{SR}}(q)\, d$, we have
 \[
-\left(\frac{13}{12}\right)^{2 e_{\mathrm{rad}}} = q^{2 e_{\mathrm{rad}} \log_q(13/12)} \le q^{\frac{2}{15}\delta_2 d},
+\left(\frac{25}{24}\right)^{e_{\mathrm{rad}}} = q^{e_{\mathrm{rad}} \log_q(25/24)} \le q^{\frac{2}{15}\delta_2 d},
 \]
-leaving a net saving of at least $\frac{2}{15}\delta_2 d$ in the first term.
-Setting $\delta := \frac{1}{2}\min\bigl(\frac{2}{15}\delta_\Lambda,\, \frac{2}{15}\delta_2,\, \frac{1}{15}\bigr) > 0$ absorbs all polynomial factors $d^6$ uniformly over all $d \ge 3$ and all $N \in \M_d$ with $\deg\rad(N) \le \alpha_0^{\mathrm{SR}}(q)\, d$, proving Theorem~\ref{thm:small-rad}.
+leaving a net saving of at least $\frac{2}{15}\delta_2 d$ (a $\frac{2\ln(13/12)}{\ln(25/24)} = 3.9215\times$ wider uniform radical slope than the single-$\PP^b$ factor $(\frac{13}{12})^{2 e_{\mathrm{rad}}}$, raising $\alpha_0^{\mathrm{SR}}(21{,}304{,}655)$ from $6.452 \times 10^{-9}$ to $2.530 \times 10^{-8}$).
+Setting $\delta := \frac{1}{2}\min\bigl(\frac{2}{15}\delta_\Lambda,\, \frac{2}{15}\delta_2\bigr) > 0$ absorbs all polynomial factors $d^6$ uniformly over all $d \ge 3$ and all $N \in \M_d$ with $\deg\rad(N) \le \alpha_0^{\mathrm{SR}}(q)\, d$, proving Theorem~\ref{thm:small-rad}.
 For the $y$-smooth example, the identity $\sum_{e \mid j} e\, |\Primes_e| = q^j$ implies $j\, |\Primes_j| \le q^j$, whence $\deg\rad(N) \le \sum_{j=1}^y j\, |\Primes_j| \le \sum_{j=1}^y q^j = \frac{q^{y+1} - q}{q - 1} < 2 q^y \le \alpha_0^{\mathrm{SR}}(q)\, d$ for all $q \ge 3$.
 Finally, Corollary~\ref{cor:small-rad-seq} follows immediately: for any fixed sequence $(N_d)_{d \ge 3}$ with $\deg\rad(N_d) = o(d)$, there exists $d_1 = d_1(q, (N_d))$ such that $\deg\rad(N_d) \le \alpha_0^{\mathrm{SR}}(q)\, d$ for all $d \ge d_1$, and the finitely many degrees $3 \le d < d_1$ are absorbed into $O_{q, (N_d)}(1)$.
 \end{proof}
 
-\subsection{Three-regime $D_0$-smooth M\"obius decomposition and Theorem~\ref{thm:twins}}
+\subsection{Three-regime \texorpdfstring{$D_0$}{D0}-smooth M\"obius decomposition and Prime Pairs}
 For $\sigma = +1$ ($m = n$, $D = h$ with $D_0 := \rad(h)$, $e_{\mathrm{rad}} = \deg D_0$), the condition $Z \in \M_{n-k}$ imposes no extra constraint on $C \in \M_j$: for fixed $B \in \M_{n-j}$ and squarefree $Q \in \M_k$ with $(BQ, D_0) = (B, Q) = 1$, $C$ ranges over the complete progression $\{C \in \M_j : C \equiv u \bmod Q,\; (C, D_0) = 1\}$.
-We decouple the coprimality condition $(C, D_0) = 1$ from $\mu(C)$ via an exact Dirichlet identity.
+We decouple the coprimality condition $(C, D_0) = 1$ from $\mu(C)$ via an exact Dirichlet identity, and note that the resulting Grid~1 error factors depend \emph{only} on $\omega(D_0)$ (not on $e_{\mathrm{rad}}$), which satisfies a uniform sublinear bound over all $\deg h < n$.
 
-\begin{lemma}[$D_0$-smooth M\"obius identity]
+\begin{lemma}[$D_0$-smooth M\"obius identity and uniform $\omega(h) = o_q(n)$ bound]
 \label{lem:smooth-mobius}
-For any nonzero $D_0 \in \Fq[T]$ and every monic $C \in \Fq[T]^+$,
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For any nonzero $D_0 \in \Fq[T]$ and every monic $C \in \Fq[T]^+$,
 \begin{equation}
 \label{eq:smooth-mobius}
 \mu(C)\,\mathbf{1}_{(C, D_0) = 1}
 = \sum_{\substack{R \mid C \\ \rad(R) \mid D_0}} \mu(C / R),
 \end{equation}
 where $R$ runs over monic polynomials all of whose irreducible factors divide $D_0$.
+\item For every prime power $q \ge 3$, every integer $n \ge 2$, and every nonzero $h \in \Fq[T]$ with $\deg h < n$,
+\begin{equation}
+\label{eq:omega-sublinear}
+\omega(h) \le 2\sqrt{n} + \frac{2n}{\log_q n} = o_q(n),
+\end{equation}
+with implied constants depending only on $q$.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Both sides are multiplicative in $C$, so it suffices to check $C = P^a$ ($a \ge 1$) for a monic irreducible $P$.
+(i) Both sides are multiplicative in $C$, so it suffices to check $C = P^a$ ($a \ge 1$) for a monic irreducible $P$.
 If $P \nmid D_0$, only $R = 1$ contributes, giving $\mu(P^a)$ on both sides.
 If $P \mid D_0$, the left-hand side is $0$, while the right-hand side is $\sum_{r=0}^a \mu(P^{a-r}) = \mu(1) + \mu(P) = 1 - 1 = 0$.
+
+(ii) Set $y := \lfloor \frac{1}{2}\log_q n \rfloor \ge 0$, so $q^y \le \sqrt{n}$ and $y + 1 > \frac{1}{2}\log_q n$.
+Every irreducible factor of $h$ of degree $\ge y + 1$ contributes at least $y + 1$ to $\deg h < n$, while the total number of monic irreducibles of degree $\le y$ is $\sum_{r=1}^y |\Primes_r| \le \sum_{r=1}^y q^r = \frac{q^{y+1} - q}{q - 1} < 2 q^y \le 2\sqrt{n}$ (vacuously $0 \le 2\sqrt{n}$ if $y = 0$).
+Therefore $\omega(h) \le \sum_{r=1}^y |\Primes_r| + \frac{\deg h}{y + 1} \le 2\sqrt{n} + \frac{2n}{\log_q n}$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:twins} and Corollary~\ref{cor:twins-seq}]
 Choose $\theta = \frac{6}{7}$, $\beta = \frac{269}{315}$, $\varepsilon = \frac{1}{1000}$, and $\rho = \frac{77}{16}$.
-Using $e < \frac{27183}{10000}$, the final cleared-denominator integer inequalities $4^7 \cdot 13^2 \cdot 27183^2 < 6{,}044{,}486 \cdot 2^2 \cdot 10000^2$, $27183^2 \cdot 107737^2 < 6{,}044{,}486 \cdot 10000^2 \cdot 137^2$, and $77^{77} < 6{,}044{,}486^2 \cdot 4^8 \cdot 69^{69}$ are certified in Lean~4.36.0 (\texttt{twin\_primes\_range1}, \texttt{twin\_primes\_range2a\_tail\_adjusted}, \texttt{twin\_primes\_range2b}), while the intermediate decimal bounds below are verified in $60$-digit \texttt{Decimal} arithmetic by Python~\texttt{[V10]}:
+Using $e < \frac{27183}{10000}$, the final cleared-denominator integer inequalities $4^7 \cdot 13^2 \cdot 27183^2 < 6{,}044{,}486 \cdot 2^2 \cdot 10000^2$, $27183^2 \cdot 107737^2 < 6{,}044{,}486 \cdot 10000^2 \cdot 137^2$, and $77^{77} < 6{,}044{,}486^2 \cdot 4^8 \cdot 69^{69}$ are certified in Lean~4.36.0 (\texttt{twin\_\allowbreak primes\_\allowbreak range1}, \texttt{twin\_\allowbreak primes\_\allowbreak range2a\_\allowbreak tail\_\allowbreak adjusted}, \texttt{twin\_\allowbreak primes\_\allowbreak range2b}), while the intermediate decimal bounds below are verified in $60$-digit \texttt{Decimal} arithmetic by Python~\texttt{[V10]}:
 \begin{align*}
 Q_1\!\left(\tfrac{6}{7}\right) &= 4^7 \left(\tfrac{13}{2}\right)^2 e^2 < 4^7 \left(\tfrac{13}{2}\right)^2 \left(\tfrac{27183}{10000}\right)^2 < 5{,}114{,}951 < 6{,}044{,}486, \\
 \theta_1(\varepsilon) &:= \frac{\beta}{\theta - \varepsilon} = \frac{53800}{53937},
 \qquad Q_\mu(\theta_1(\varepsilon)) < \left(\tfrac{27183}{10000}\right)^2 \left(\frac{107737}{137}\right)^2 < 4{,}569{,}655 < 6{,}044{,}486, \\
-\Lambda\!\left(\tfrac{77}{16}\right)^4 &= \left(\tfrac{69}{4}\right)^4 \left(\tfrac{77}{69}\right)^{77/2} < 6{,}044{,}485.27 < 6{,}044{,}486
+\Lambda\!\left(\tfrac{77}{16}\right)^4 &= \left(\tfrac{69}{4}\right)^4 \left(\tfrac{77}{69}\right)^{77/2} < 6{,}044{,}485.27 < 6{,}044{,}486.
 \end{align*}
-(with exact values $Q_1(\frac{6}{7}) = 5{,}114{,}881.969\dots$, $Q_\mu(\theta_1(\varepsilon)) = 4{,}569{,}593.688\dots$, and $\Lambda(\frac{77}{16})^4 = 6{,}044{,}485.267502\dots$).
+Here the exact values are $Q_1(\frac{6}{7}) = 5{,}114{,}881.969\dots$, $Q_\mu(\theta_1(\varepsilon)) = 4{,}569{,}593.688\dots$, and $\Lambda(\frac{77}{16})^4 = 6{,}044{,}485.267502\dots$.
 Thus for every odd prime power $q \ge 6{,}044{,}486$, we have $\delta_\Lambda > 0$ in~\eqref{eq:short-div-final}, $\delta_1 = \frac{1}{2} - \log_q(e \frac{107737}{137}) \in (0, \frac{1}{2})$, $\delta_2 = \frac{1}{4} - \log_q \Lambda(\frac{77}{16}) > 0$, and $\alpha_0^{\mathrm{TP}}(q) > 0$ in~\eqref{eq:alpha0-TP}.
 Assume $n \ge 10$ (values $2 \le n \le 9$ are absorbed into $O_q(1)$) and let $h \in \Fq[T] \setminus \{0\}$ satisfy $\deg h < n$ and $e_{\mathrm{rad}} = \deg D_0 \le \alpha_0^{\mathrm{TP}}(q)\, n$ (note that $\omega(D_0) \le \deg D_0 = e_{\mathrm{rad}}$).
 
 For $S_{1, K, 2}^\times$, we have $L \ge K + z - n + 2 > (\theta + \beta - 1) n = \frac{32}{45} n$, and $(2 - \frac{77}{16})\frac{32}{45} + 2 = 0$, so~\eqref{eq:defect-2b} gives $b - \frac{77}{16} L \le e_{\mathrm{rad}} - 4$ across every valid $(j, k)$.
-Applying Case~I of Corollary~\ref{cor:affine-master} with $C_0 = e_{\mathrm{rad}} - 4$ gives
+Applying Case~I of Corollary~\ref{cor:affine-master}(i) with $C_0 = e_{\mathrm{rad}} - 4$ gives
 \[
 |S_{1, K, 2}^\times| \ll_q n^6 \left(\left(\frac{77}{69}\right)^{2 e_{\mathrm{rad}}} q^{n - \frac{32}{45}\delta_2 n} + q^{n - \frac{8}{45} n}\right).
 \]
@@ -995,7 +1292,7 @@ By~\eqref{eq:alpha0-TP}, $e_{\mathrm{rad}} \le \frac{8\delta_2}{45 \log_q(77/69)
 \]
 uniformly in $h$.
 
-It remains to bound $S_{1, K, 1}^\times$ using Lemma~\ref{lem:smooth-mobius}.
+It remains to bound $S_{1, K, 1}^\times$ using Lemma~\ref{lem:smooth-mobius}(i).
 Substituting~\eqref{eq:smooth-mobius} into~\eqref{eq:S1-def} (noting $(R, Q) = 1$ since $\rad(R) \mid D_0$ and $(Q, D_0) = 1$) gives
 \[
 S_{1, K, 1}^\times = \sum_{j = K + 1}^n j \sum_{k = 1}^z k
@@ -1015,9 +1312,9 @@ We partition the sum over $D_0$-smooth $R$ (writing $r := \deg R$) into three re
   \[
   \sum_{\substack{\rad(R) \mid D_0 \\ \varepsilon n < \deg R \le j - k}} q^{n - \deg R}
   \le q^{(1 - \varepsilon/2)n} \sum_{\rad(R) \mid D_0} q^{-\frac{1}{2}\deg R}
-  \le 2^{e_{\mathrm{rad}}} q^{(1 - \frac{1}{2000})n}.
+  \le 2^{\omega(D_0)} q^{(1 - \frac{1}{2000})n}.
   \]
-  By~\eqref{eq:alpha0-TP}, $e_{\mathrm{rad}} \le \frac{1}{4000 \log_q 2}\, n$, so $2^{e_{\mathrm{rad}}} \le q^{\frac{1}{4000} n}$, yielding total Regime~II contribution $O_q(n^4\, q^{(1 - \frac{1}{4000}) n})$ uniformly in $h$.
+  By~\eqref{eq:alpha0-TP}, $\omega(D_0) \le e_{\mathrm{rad}} \le \frac{1}{4000 \log_q 2}\, n$, so $2^{\omega(D_0)} \le q^{\frac{1}{4000} n}$, yielding total Regime~II contribution $O_q(n^4\, q^{(1 - \frac{1}{4000}) n})$ uniformly in $h$.
 \item ($j - k < r \le j$): Since $\deg A = j - r < k = \deg Q$, there is \emph{at most one} polynomial $A \in \M_{j-r}$ with $A \equiv u R^{-1} \bmod Q$.
   Multiplying by $q^{n - j + k}$ gives $q^{n - (j - k)} \le q^{(1 - (\theta - \beta))n} = q^{(1 - \frac{1}{315})n}$.
   By Rankin's trick at $\eta_0 := \frac{1}{2}(\theta - \beta) = \frac{1}{630}$, the number of $D_0$-smooth $R$ of degree $\le n$ is at most
@@ -1037,11 +1334,38 @@ Finally, for every odd prime $p \ge 3$, $685{,}090\, p^2 \ge 685{,}090 \cdot 9 =
 Corollary~\ref{cor:twins-seq} follows immediately from Theorem~\ref{thm:twins} by noting that for fixed $h$, $\deg\rad(h) \le \alpha_0^{\mathrm{TP}}(q)\, n$ holds for all $n \ge \deg\rad(h)/\alpha_0^{\mathrm{TP}}(q)$ (and for any fixed sequence $(h_n)$ with $\deg\rad(h_n) = o(n)$, it holds for all $n \ge n_1(q, (h_n))$), with the finitely many smaller $n$ absorbed into $O_{q, h}(1)$ or $O_{q, (h_n)}(1)$ respectively.
 \end{proof}
 
+\begin{proof}[Proof of Theorem~\ref{thm:goldbach}(ii)]
+Choose $\theta = \frac{25}{29}$, $\beta = \frac{429}{500}$, $\varepsilon = \frac{1}{1000}$, and $u_2 = u_0 := \frac{27}{500}$ (period $14{,}500$, $\theta - \beta = \frac{59}{14500}$, $\theta + \beta - 1 = \frac{10441}{14500}$), with $\theta_1(\varepsilon) := \frac{\beta}{\theta - \varepsilon} = \frac{24882}{24971}$ and $\frac{1 + \theta_1(\varepsilon)}{1 - \theta_1(\varepsilon)} = \frac{49853}{89}$.
+Using $e < \frac{27183}{10000}$, the cleared-denominator integer inequalities certifying $Q_1(\frac{25}{29}) < 7{,}936{,}316$, $Q_\mu(\frac{24882}{24971}) < 7{,}936{,}316$, and $M_2^4 < 7{,}936{,}316$ are formally certified in Lean~4.36.0 (\texttt{uniform\_\allowbreak prime\_\allowbreak pairs\_\allowbreak range1\_\allowbreak and\_\allowbreak 2a}, \texttt{uniform\_\allowbreak prime\_\allowbreak pairs\_\allowbreak range2b\_\allowbreak he}), with $60$-digit \texttt{Decimal} values verified by Python~\texttt{[V10]}:
+\begin{align*}
+Q_1\!\left(\tfrac{25}{29}\right) &= 4^{29/4} \left(\tfrac{27}{4}\right)^2 e^2 = 7{,}800{,}661.750\dots < 7{,}800{,}767 < 7{,}936{,}316, \\
+Q_\mu\!\left(\tfrac{24882}{24971}\right) &= e^2 \left(\tfrac{49853}{89}\right)^2 = 2{,}318{,}416.966\dots < 2{,}318{,}448 < 7{,}936{,}316, \\
+M_2^4 &= \left(\tfrac{500}{27}\right)^4 \left(\tfrac{277}{250}\right)^{16 + \frac{232000}{10441}} \left(\tfrac{527}{500}\right)^{\frac{58000}{10441}} = 7{,}936{,}315.288\dots < 7{,}936{,}316.
+\end{align*}
+Thus for every odd prime power $q \ge 7{,}936{,}316$, we have $\delta_\Lambda > 0$, $\delta_1 := \frac{1}{2} - \log_q(e \frac{49853}{89}) \in (0, \frac{1}{2})$, and $\delta_2 := \frac{1}{4} - \log_q M_2 > 0$.
+
+For Grid~2 ($S_{1, K, 2}^\times$, $m = n \ge 10$, $e_{\mathrm{rad}} \le n - 1$), applying Corollary~\ref{cor:affine-master}(ii) with~\eqref{eq:he-grid2} (where the prefactor $(1 + 2u_0)^{-8} < 1$ is strictly bounded by $1$) and $L > \frac{10441}{14500} n$ gives, \emph{uniformly over all nonzero $h$ with $\deg h < n$ (with zero radical restriction)},
+\[
+|S_{1, K, 2}^\times| \ll_q n^6\, q^{n - \frac{10441}{14500}\delta_2 n}.
+\]
+For Grid~1 ($S_{1, K, 1}^\times$), execute the exact same three-regime $D_0$-smooth M\"obius decomposition as in the proof of Theorem~\ref{thm:twins} with $\theta - \beta = \frac{59}{14500}$, $\varepsilon = \frac{1}{1000}$, and $\eta_0 := \frac{1}{2}(\theta - \beta) = \frac{59}{29000}$, observing that \emph{every} $D_0$-dependent factor depends solely on $\omega(D_0) = \omega(h)$:
+\begin{itemize}
+\item Regime~I ($0 \le r \le \varepsilon n$): $O_q\bigl(n^4\, 2^{\omega(h)}\, q^{(1 - \frac{59}{14500}\delta_1)n}\bigr)$;
+\item Regime~II ($\varepsilon n < r \le j - k$): $O_q\bigl(n^4\, 2^{\omega(h)}\, q^{(1 - \frac{1}{2000})n}\bigr)$;
+\item Regime~III ($j - k < r \le j$): $O_q\bigl(n^4\, (1 - q^{-\eta_0})^{-\omega(h)}\, q^{(1 - \frac{59}{29000})n}\bigr)$.
+\end{itemize}
+By Lemma~\ref{lem:smooth-mobius}(ii), $\omega(h) \le 2\sqrt{n} + \frac{2n}{\log_q n}$ holds \emph{uniformly} for all nonzero $h$ with $\deg h < n$ ($n \ge 2$).
+Hence there exists $N_1(q)$ depending \emph{only on $q$} such that for all $n \ge N_1(q)$ and all nonzero $h$ with $\deg h < n$, we have $2^{\omega(h)} \le q^{\min(\frac{59}{29000}\delta_1, \frac{1}{4000}) n}$ and $(1 - q^{-\eta_0})^{-\omega(h)} \le q^{\frac{59}{58000} n}$.
+Absorbing $2 \le n < \max(10, N_1(q))$ into $O_q(1)$ and handling $n = 1$ directly (for $n = 1$, every nonzero $h$ with $\deg h < 1$ is a constant $h \in \Fq^\times$, for which the left-hand side of~\eqref{eq:thm-unif-pairs} equals $q$ while $\fS_q(h) \in (0, 1)$, so $|q - q\fS_q(h)| \le q \ll_q q^{(1-\delta)n}$), we obtain~\eqref{eq:thm-unif-pairs} for all $n \ge 1$ and all nonzero $\deg h < n$ uniformly with implied constant depending only on $q$.
+(We note that the same $D_0$-smooth Grid~1 + Hyperplane-Excision Grid~2 argument at $q \ge 7{,}936{,}316$ also governs the equal-degree non-monic binary Goldbach sum $\sum_{F \in \M_d} \Lambda(F)\Lambda(2N - F)$ uniformly for all $N \in \M_d$.)
+\end{proof}
+
 \begin{remark}[Exact binomial continuous infima]
 \label{rem:exact-binom}
 Replacing Sawin's simplified exponential inequality~\cite[Lemma~8.1]{Sawin2024} by direct Stirling optimization of the exact binomial bound~\cite[Lemma~8.15]{Sawin2024} sharpens $Q_1(\theta)$ to $Q_1^{\mathrm{ex}}(\theta) := \bigl(\frac{(1+\theta)^{1+\theta}}{2^\theta \theta^{2\theta} (1-\theta)^{1-\theta}}\bigr)^{2/(1-\theta)}$ (strictly increasing on $(0, 1)$).
-Minimizing over $(\theta, \beta, \rho)$ subject to the splitting constraints---namely $\max(Q_1^{\mathrm{ex}}(\theta), Q_\mu(\beta/\theta), \Lambda(\rho)^4)$ with $\rho = 2 + \frac{2}{\theta + \beta - 1}$ as $\varepsilon \to 0^+$ for Theorem~\ref{thm:twins}, and $\max(Q_1^{\mathrm{ex}}(\theta), \Lambda(\rho)^4)$ with $(2-\rho)\theta + \rho\beta + c_1 \le 0$ and $(2-\rho)(\theta + \beta - 1) + c_2 \le 0$ for Theorem~\ref{thm:goldbach} ($(c_1, c_2) = (1, 3)$) and Theorem~\ref{thm:small-rad} ($(c_1, c_2) = (0, 2)$)---gives ceilings of the continuous infima (bracketed to unit width from both below and above in $60$-digit \texttt{Decimal} arithmetic) of $5{,}910{,}238$ (Theorem~\ref{thm:twins}), $70{,}566{,}800$ (Theorem~\ref{thm:goldbach}), and $18{,}543{,}324$ (Theorem~\ref{thm:small-rad}).
-For the short-divisor progression input, our headline certified thresholds use only the published statements~\cite[Theorems~1.1--1.2]{Sawin2024} (combined with our Segre Betti and long-divisor bounds).
+To isolate the effect of replacing $Q_1^{\mathrm{pub}}$ by $Q_1^{\mathrm{ex}}$, Table~\ref{tab:summary} evaluates both continuous infimum columns on the \emph{same} $\varepsilon \downarrow 0$ optimization domain (all verified in $60$-digit \texttt{Decimal} arithmetic in Python~\texttt{[V10]}): under published $Q_1^{\mathrm{pub}}$ ($\varepsilon \downarrow 0$), the ceilings are $5{,}944{,}234$ (Theorem~\ref{thm:twins}), $27{,}380{,}116$ (Theorem~\ref{thm:goldbach}(i)), $7{,}863{,}767$ (Theorem~\ref{thm:goldbach}(ii)), and $18{,}631{,}200$ (Theorem~\ref{thm:small-rad}); under $Q_1^{\mathrm{ex}}$ ($\varepsilon \downarrow 0$), they are $5{,}910{,}238$ (Theorem~\ref{thm:twins}), $27{,}257{,}240$ (Theorem~\ref{thm:goldbach}(i)), $7{,}820{,}348$ (Theorem~\ref{thm:goldbach}(ii)), and $18{,}543{,}324$ (Theorem~\ref{thm:small-rad}).
+Fixing the Regime~II cutoff at $\varepsilon = 10^{-3}$ (as in our certified proofs) gives the slightly larger continuous ceilings $5{,}963{,}091$ ($Q_1^{\mathrm{pub}}$) and $5{,}928{,}955$ ($Q_1^{\mathrm{ex}}$) for Theorem~\ref{thm:twins}, and $7{,}889{,}514$ ($Q_1^{\mathrm{pub}}$) and $7{,}845{,}915$ ($Q_1^{\mathrm{ex}}$) for Theorem~\ref{thm:goldbach}(ii).
+For the short-divisor progression input, our headline certified thresholds use only the published statements~\cite[Theorems~1.1--1.2]{Sawin2024}.
 \end{remark}
 
 \begin{proof}[Proof of Theorem~\ref{thm:short-chowla}]
@@ -1096,7 +1420,7 @@ We verify every hypothesis of Case~II of Section~\ref{sec:bezout-bihom} for the 
 \end{enumerate}
 The admissible residue classes $(\mathbf{G}, w_0)$ correspond to pairwise disjoint subsets of $\Fq[T]_{<L}$, each of cardinality $q^{L - \deg M} \ge q^{L - 2 d_{\mathrm{rad}}}$, so there are at most $q^{2 d_{\mathrm{rad}}}$ admissible classes in total.
 For each admissible class, $b = \sum_{i=1}^s (2n_i - 2) \le 2sn - 2s$ and $L' = \lfloor \eta n \rfloor - \deg M > \eta n - 1 - 2 d_{\mathrm{rad}}$, so $b - \rho L' \le \rho(1 + 2 d_{\mathrm{rad}}) - 2s =: C_0$ (depending only on $s, \eta, h_\bullet$).
-Applying Case~II of Corollary~\ref{cor:affine-master} (with $D = 1$, $e_{\mathrm{rad}} = 0$, and arbitrary $s \ge 1$) to each of the at most $q^{2 d_{\mathrm{rad}}}$ admissible classes and using $\Lambda(\rho)^{L'} q^{\frac{3}{4}L'} = q^{(1 - \delta_0)L'} \le q^{(1 - \delta_0)L}$ and $b L' + (L')^4 \ll_{s, \eta} L^4$ yields
+Applying Case~II of Corollary~\ref{cor:affine-master}(i) (with $D = 1$, $e_{\mathrm{rad}} = 0$, and arbitrary $s \ge 1$) to each of the at most $q^{2 d_{\mathrm{rad}}}$ admissible classes and using $\Lambda(\rho)^{L'} q^{\frac{3}{4}L'} = q^{(1 - \delta_0)L'} \le q^{(1 - \delta_0)L}$ and $b L' + (L')^4 \ll_{s, \eta} L^4$ yields
 \[
 \left|\sum_{w \in \Fq[T]_{<L}} \prod_{i=1}^s \mu(F_0 + w + h_i)\right|
 \le q^{2 d_{\mathrm{rad}}} \cdot O_{q, s, \eta, h_\bullet}\!\left(L^4 q^{(1 - \delta_0) L}\right)
@@ -1105,7 +1429,7 @@ Applying Case~II of Corollary~\ref{cor:affine-master} (with $D = 1$, $e_{\mathrm
 At $\eta = \frac{1}{2}$, $s = 1$ gives $\rho = 4$ and $\Lambda(4)^4 = 2{,}755{,}842.833\dots < 2{,}755{,}843$; $s = 2$ gives $\rho = 8$ and $\Lambda(8)^4 = 50{,}387{,}560.114\dots < 50{,}387{,}561$.
 \end{proof}
 
-\section{Structural Boundaries: The $s \ge 3$ Sieve Wall and $k$-Free Correlations}
+\section{Structural Boundaries: The \texorpdfstring{$s \ge 3$}{s >= 3} Sieve Wall, \texorpdfstring{$\kappa(L)$}{kappa(L)} Rigidity, Characteristic \texorpdfstring{$p = 2$}{p = 2}, and \texorpdfstring{$k$}{k}-Free Correlations}
 \label{sec:barriers}
 
 \begin{proposition}[Per-fiber diagonal sieve wall for $s \ge 3$ prime tuples]
@@ -1121,13 +1445,41 @@ Consequently, for \emph{every} distribution level $\theta \in (0, 1)$ and every 
 \begin{enumerate}[label=\textup{(\roman*)}]
 \item the combined progression modulus satisfies $\deg\operatorname{lcm}(C_1, C_2) = n - \deg\gcd(C_1, C_2) \ge n - \deg(h_1 - h_2) > \theta n$ (and equals $n > \theta n$ whenever $\gcd(C_1, C_2) = 1$), obstructing Sawin's progression range on that fiber;
 \item fixing $(B_1, B_2)$ cuts out an affine space of monic polynomials $F \in \M_n$ of exact dimension
-\[
-L = n - \deg\operatorname{lcm}(B_1, B_2) = j_1 + j_2 - n + \deg\gcd(B_1, B_2) = \deg\gcd(B_1, B_2) \le \deg(h_1 - h_2) = O_{h_\bullet}(1),
-\]
+\begin{align*}
+L &= n - \deg\operatorname{lcm}(B_1, B_2) = j_1 + j_2 - n + \deg\gcd(B_1, B_2) \\
+  &= \deg\gcd(B_1, B_2) \le \deg(h_1 - h_2) = O_{h_\bullet}(1),
+\end{align*}
 which yields no power saving in $q^n$ from per-fiber Das--Howe cohomological vanishing, and collapses to \emph{exact dimension $L = 0$} precisely under the coprimality condition $\gcd(B_1, B_2) = 1$.
 \end{enumerate}
-(Purely as CRT degree identities for coprime monic polynomials of degree $m$, $\deg\operatorname{lcm}(C_1, C_2) = 2m > \theta(2m)$ and $(m + m) - 2m = 0$ hold for all $m \ge 1$; the accompanying Lean~4.36.0 theorem \texttt{triple\_prime\_diagonal\_wall} specifically certifies these integer inequalities $a(2m) < b(2m)$ and $(m + m) - 2m = 0$ for $a < b$ and all $m \ge 1$. When $\gcd(B_1, B_2) \ne 1$, the compatible monic fiber genuinely retains dimension $\deg\gcd(B_1, B_2)$: for instance, over $\mathbb{F}_3$ with $h_1 = 1$, $h_2 = 1 + T$, $n = 2$, $j_1 = j_2 = 1$, and $F = T^2 + T + 2$ giving $F + h_1 = T(T + 1)$ and $F + h_2 = T(T + 2)$, taking $C_1 = C_2 = T$ yields $\deg\operatorname{lcm}(C_1, C_2) = 1$, while taking $B_1 = B_2 = T$ leaves the $1$-dimensional monic family $F \equiv -1 \pmod T$ of dimension $\deg\gcd(B_1, B_2) = 1$.)
+(Purely as CRT degree identities for coprime monic polynomials of degree $m$, $\deg\operatorname{lcm}(C_1, C_2) = 2m > \theta(2m)$ and $(m + m) - 2m = 0$ hold for all $m \ge 1$; the accompanying Lean~4.36.0 theorem \texttt{triple\_\allowbreak prime\_\allowbreak diagonal\_\allowbreak wall} specifically certifies these integer inequalities $a(2m) < b(2m)$ and $(m + m) - 2m = 0$ for $a < b$ and all $m \ge 1$. When $\gcd(B_1, B_2) \ne 1$, the compatible monic fiber genuinely retains dimension $\deg\gcd(B_1, B_2)$: for instance, over $\mathbb{F}_3$ with $h_1 = 1$, $h_2 = 1 + T$, $n = 2$, $j_1 = j_2 = 1$, and $F = T^2 + T + 2$ giving $F + h_1 = T(T + 1)$ and $F + h_2 = T(T + 2)$, taking $C_1 = C_2 = T$ yields $\deg\operatorname{lcm}(C_1, C_2) = 1$, while taking $B_1 = B_2 = T$ leaves the $1$-dimensional monic family $F \equiv -1 \pmod T$ of dimension $\deg\gcd(B_1, B_2) = 1$.)
 \end{proposition}
+
+\begin{remark}[Rigidity of the uniform Hermite translation cutoff $\kappa(L) = \lfloor L/2 \rfloor - 1$]
+\label{rem:kappa-rigidity}
+Proposition~\ref{prop:vanishing} contains two distinct dimension bounds, and only the second obstructs the uniform translation-trivialization proof beyond $\kappa(L) = \lfloor L/2 \rfloor - 1$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Step~1 (All-squares locus $\cB$)}: Although $\dim \cB \le \lfloor L/2 \rfloor$ is sharp at $n_1 = L = 2m$ (where $f_1(w) = T^{2m} + w$ has $|\cB(\mathbb{F}_p)| = p^{L/2}$),~\eqref{eq:W-van} gives $H^a(W, \cE_{\Qtwo}) = 0$ for all $a < 2\lceil L/2 \rceil \ge L$. When $n_1 > 2L$ with $n_1$ even, the tangent-space bound $\max(0, L - n_1/2) = 0$ still gives $\dim \cB \le 0$ (note that $\cB$ need not be empty---e.g., $a_1 = 1$, $b_1 = T^{2L+2}$, $D = 1$ has $w = 0 \in \cB$), which already suffices for $H^a(W, \cE_{\Qtwo}) = 0$ for all $a < 2L$. Thus Step~1 alone does not cap $\kappa(L)$ at $L/2$.
+\item \emph{Step~2 (Uniform Hermite translation wall $2j \le L$)}: To trivialize $(I_j)^{\mathrm{red}} \cong ((I_j)_0 \times_k \bV)^{\mathrm{red}}$ over $\bV$ via a uniform root-by-root translation $w \mapsto w + h_H$ inside $k[T]_{<L}$ preserving $f_i(w)(x_\nu) = 0$ while absorbing arbitrary deformations $v(x_\nu)$ into $h_H'(x_\nu) = v(x_\nu)$, one must surject $H(T)\cdot k[T]_{<L-j}$ onto $k^j$ via $h \mapsto (h'(x_1), \dots, h'(x_j))$.
+  Since $\dim(H(T)\cdot k[T]_{<L-j}) = \max(0, L - j)$, surjectivity requires $L - j \ge j \iff 2j \le L$, regardless of whether $\bV$ is altered or made nonlinear (so long as Step~1 CRT surjectivity keeps $(g_i(x_\nu))_{\nu=1}^j$ unconstrained in $k^j$).
+  Concretely, for $f_1(w) = T^4 + w$ over $\mathbb{F}_5$: at $(L, n, j) = (3, 4, 2)$ ($2j = 4 = L + 1$), the exact fiber count $|(\widetilde{I}_2)_v(\mathbb{F}_5)|$ drops from $4$ at $v \in \{0, 1, T, T + 1\}$ to $2$ at $v = T^2 + 2$; at $(L, n, j) = (4, 4, 3)$ ($2j = 6 > L$), $(\widetilde{I}_3)_0 = \varnothing$ ($0$ points, as a quartic cannot have $3$ distinct double roots) whereas $|(\widetilde{I}_3)_{T^2+1}(\mathbb{F}_5)| = 6 > 0$, so the translation isomorphism~\eqref{eq:trans-iso} fails and the Gysin map $H_c^{*-2r}((\widetilde{I}_3)_0) \to H_c^*(\widetilde{I}_3)$ vanishes identically (verified in Python~\texttt{[V8]}).
+  Note that this rigidity applies specifically to obtaining all incidence dimension bounds across $1 \le j \le K + 1$ simultaneously via the uniform translation trivialization~\eqref{eq:trans-iso}: on special families such as $f_1(w) = T^4 + w$ at $(L, n) = (4, 4)$, direct dimension counting at $j = 3$ still gives $\dim \widetilde{I}_3 = 3 + (4 - 3) + (4 - 3) = 5 = L + r - 3$ (matching~\eqref{eq:bad-dim} at $K = 2$ without translation trivialization, since $j \le 2$ remains trivializable and $(\widetilde{I}_3)_0 = \varnothing$).
+\end{enumerate}
+Since~\eqref{eq:bad-dim} evaluates $\widetilde{I}_j$ up to $j = K + 1$, establishing all required incidence bounds simultaneously via the uniform Hermite translation trivialization~\eqref{eq:trans-iso} forces $2(K + 1) \le L$, i.e., $K \le \lfloor L/2 \rfloor - 1$; improving the general Weil~II exponent $\frac{3}{4}L$ (and hence the power $4$ in $\Lambda(\rho)^4$) requires moving beyond uniform translation trivialization.
+\end{remark}
+
+\begin{remark}[Structural obstructions in characteristic $p = 2$]
+\label{rem:char2-obstruction}
+The restriction $p = \operatorname{char}(\Fq) \ge 3$ in Theorems~\ref{thm:twins}--\ref{thm:short-chowla} reflects four distinct obstructions at $q = 2^r$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Failure of Kummer / Pellet--Stickelberger parameterization}: In characteristic $2$, squaring is an automorphism of $\Fq^\times$, so there is no quadratic multiplicative character and $z^2 = \prod_{i=1}^s \Disc_T(f_i)$ is purely inseparable rather than finite \'etale.
+  Over general $\mathbb{F}_{2^r}[T]$, the parity of the number of irreducible factors of a separable monic polynomial $f$ (and hence $\mu(f)$) is governed instead by the Artin--Schreier cover $z^2 + z = \beta(f)$ attached to the \emph{Berlekamp discriminant}~\cite{Berlekamp1976} $\beta(f) := \sum_{1 \le i < j \le \deg f} \frac{\alpha_i \alpha_j}{(\alpha_i + \alpha_j)^2}$ (where $\alpha_1, \dots, \alpha_{\deg f}$ are the roots of $f$ in $\overline{\mathbb{F}}_2$, yielding a rational invariant in the coefficients of $f$).
+  Over $\mathbb{F}_2[T]$ specifically, Swan~\cite[Corollary~3]{Swan1962} gives the exact mod-$8$ integer-lift formula: for any monic lift $\tilde{f} \in \mathbb{Z}[T]$ of a squarefree $f \in \mathbb{F}_2[T]$, $\Disc_{\mathbb{Z}}(\tilde{f}) \equiv 1 \pmod 4$ and $\mu(f) = (-1)^{\deg f} (-1)^{(\Disc_{\mathbb{Z}}(\tilde{f}) - 1)/4}$ (verified exhaustively using $0/1$ integer lifts across all $62$ squarefree monic polynomials of degrees $2 \le d \le 6$ over $\mathbb{F}_2$ in Python~\texttt{[V8]}).
+\item \emph{Breakdown of $2$-adic d\'evissage and potential wild Swan conductor}: Proposition~\ref{prop:vanishing} uses $\ell = 2$ so that $\cE / 2\cE \cong \Ftwo$; when $p = 2$, $\ell = 2 = p$ is not invertible in $k$, invalidating $\ell$-adic Poincar\'e duality and Artin vanishing.
+  Switching to an odd prime $\ell \ne 2$ breaks Step~3(d) since $-1 \not\equiv 1 \pmod\ell$, while the Artin--Schreier cover $z^2 + z = \beta(f)$ may carry wild ramification (positive Swan conductor) along the discriminant divisor, obstructing any universal tame Euler-characteristic transfer $\chi_c(Y_j, \cL_j) = \chi_c(Y_j, \Qtwo)$ as in Proposition~\ref{prop:general-betti} (for instance, $f_w(T) = T^2 + wT + w$ has $\beta(f_w) = 1/w$, giving Artin--Schreier Swan conductor $1$ at $w = 0$, whereas special families can remain geometrically unramified: $f_w(T) = T^3 + w$ has $\Disc_T(f_w) = w^2$ and constant Berlekamp discriminant $\beta(f_w) = 1$, giving trivial geometric monodromy and zero Swan conductor at $w = 0$).
+\item \emph{Degeneracy of $d/dT$}: Because $(h^2)' \equiv 0$ in characteristic $2$, the Zariski tangent-space bound $a_1 \dot{w} = 2 h \dot{h} \equiv 0$ in Step~1 of Proposition~\ref{prop:vanishing} degenerates, and the linear deformation $g_i = f_i' + a_i v$ no longer controls the Berlekamp discriminant $\beta(f_i)$.
+\item \emph{Singular-series parity wall at $q = 2$}: Over $\mathbb{F}_2[T]$ specifically, the degree-$1$ irreducibles $T$ and $T + 1$ satisfy $|P| - 1 = 1$, forcing $1 - (|P| - 1)^{-2} = 0$ in~\eqref{eq:singular-series}: $\fS_2(D) = 0$ unless $T(T + 1) \mid D$ (mirroring classical even parity $2 \mid N$, since every $P \in \Primes_d$ with $d \ge 2$ satisfies $P(0) = P(1) = 1$; verified on $d = 4, 5, 6$ in Python~\texttt{[V8]}: $28/28$ monic $N$ with $T(T+1) \mid N$ are Goldbach-representable versus $0/84$ otherwise). For $q = 2^r \ge 4$, $\fS_q(D) > 0$ holds unconditionally, so obstruction~(4) disappears and~(1)--(3) remain the principal structural obstructions to our method.
+\end{enumerate}
+\end{remark}
 
 \begin{remark}[Elementary Mirsky--Carlitz $k$-free correlations]
 By contrast, for $k$-free indicators $\mu_k(F) = \sum_{D^k \mid F} \mu(D)$ ($k \ge 2$), fixed distinct shifts $h_1, \dots, h_s \in \Fq[T]$ ($H := \prod_{1 \le i < j \le s} (h_i - h_j)$), and $n > \max_i \deg h_i$, expanding $\prod_{i=1}^s \mu_k(F + h_i) = \sum_{D_1, \dots, D_s} \mu(D_1)\cdots \mu(D_s) \mathbf{1}_{D_i^k \mid (F + h_i)\,\forall i}$ and splitting at $y := \lfloor \frac{n}{s + k - 1} \rfloor$ yields the unconditional asymptotic
@@ -1152,9 +1504,9 @@ By contrast, this elementary deletion bound gives no power saving in short inter
 
 To avoid any ambiguity between machine-checked arithmetic and human mathematical proof, we separate the verification into three distinct layers:
 \begin{enumerate}[label=\textup{(\arabic*)}]
-\item \emph{Zero-axiom Lean~4.36.0 arithmetic certificate} (\texttt{lean/FqGoldbachBounds.lean}, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, zero \texttt{Classical.choice}, zero \texttt{propext}, zero \texttt{Quot.sound}; every \texttt{\#print axioms} check reports no axioms): formally certifies the $13$ listed arithmetic statements---comprising the Taylor-remainder integer inequality $e < \frac{27183}{10000}$ (interpreting the rational Taylor tail as a real bound on $e$ via standard calculus), the universal cleared-denominator bihomogeneous saddle identity~\eqref{eq:gen-saddle-id} for all rational $\rho > \frac{1}{2}$, the final integer threshold and linear-defect slope inequalities for Theorems~\ref{thm:twins}--\ref{thm:small-rad} (including the tail-adjusted $Q_\mu(\theta_1(\frac{1}{1000})) < 6{,}044{,}486$), the two Theorem~\ref{thm:short-chowla} integer threshold instances $(s, \eta) = (1, \frac{1}{2})$ and $(2, \frac{1}{2})$, the numerical threshold comparison $6{,}044{,}486 < 685{,}090\, p^2$ for all integers $p \ge 3$, and the integer slope/degree inequalities $a(2m) < b(2m)$ and $(m + m) - 2m = 0$ for the coprime diagonal case of Proposition~\ref{prop:triple-wall} (theorem \texttt{triple\_prime\_diagonal\_wall}). It does \emph{not} formalize $\ell$-adic cohomology, Betti specialization, Das--Howe inclusion--exclusion, or analytic prime-polynomial asymptotics.
-\item \emph{Bounded finite-instance and $60$-digit \texttt{Decimal} Python audit} (\texttt{python/verify\_goldbach\_twins.py}, pure Python standard library combining exact \texttt{int}/\texttt{Fraction} checks with floating-point Rankin checks and $60$-digit \texttt{Decimal} computations): checks symbolic bidegrees $\le (1, 1)$ on representative $(s, n_i, L, e_{\mathrm{rad}})$ systems (including $s = 1, 2, 3$ and $e_{\mathrm{rad}} = 0$); checks every Case~I entry condition ($a_1 b_2 - a_2 b_1 = -\sigma D$, coprimality, joint CRT isomorphism), Jacobian invertibility, and exact norm/discriminant values and signs exhaustively over $\mathbb{F}_3$ and $\mathbb{F}_5$ on concrete affine families (including $p \mid n_i$, constant $D$, non-squarefree $D = T^2$ and $(T+1)^2$, and $T^p$, $T^p + T$ derivative boundary checks); checks~\eqref{eq:deg1-exact} on bounded degrees over $\mathbb{F}_3, \mathbb{F}_5, \mathbb{F}_7$; in \texttt{[V4]}, checks~\eqref{eq:smooth-mobius} on bounded degrees together with the Rankin bounds and Regimes~I--III tail exponents/margins of Theorem~\ref{thm:twins} (without enumerating all three-regime AP inner sums); in \texttt{[V5]}, executes the exact full-period monotonicity proof (periods $315, 85, 15$) recording exact full-period global defect maxima alongside $10 \le n \le 200$ full-grid enumerations (and labeling the conservative $e_{\mathrm{rad}} = n$ envelope for prime pairs with $\deg h < n$) plus extreme-point checks through $n = 20{,}000$; checks~\eqref{eq:chi-uv},~\eqref{eq:chi-saddle}, and direct Chern-class $\chi_c$ evaluation on ten concrete $(a, b)$ pairs (including $a = 1$); verifies exact $k$-free Mirsky inclusion--exclusion counts over $\mathbb{F}_3, \mathbb{F}_5$ alongside the $s \ge 3$ diagonal wall; in \texttt{[V9]}, exhaustively verifies the $s = 3$ Case~II Chowla residue-class decompositions and all $236$ joint $3$-block CRT determinants ($18 + 108 + 110$); in \texttt{[V10]}, checks the specified threshold values, unit-width two-sided continuous-infimum brackets for Theorems~\ref{thm:twins}--\ref{thm:small-rad}, and the two quantitative slopes $\alpha_0^{\mathrm{TP}}(Q_0^{\mathrm{TP}})$ and $\alpha_0^{\mathrm{SR}}(Q_0^{\mathrm{SR}})$ in $60$-digit \texttt{Decimal} arithmetic; and in \texttt{[V11]}, performs automated \texttt{refs.bib}/\texttt{main.tex} citation, label, and duplicate-key checks across all $15$ bibliography entries---verifying published-venue metadata (DOI/ISBN/\emph{Ast\'erisque}) on all $13$ published records ($8$ journal articles and $5$ books/proceedings, comprising $12$ logical proof inputs plus background comparison~\cite{Katz2001}) and zero-preprint exclusion outside the $2$ disclosed prior-art entries \texttt{GouWangXu2026} (\texttt{arXiv:2611.18825}) and \texttt{SawinShusterman2025} (\texttt{arXiv:2506.17071}, statically asserting both arXiv identifiers appear in \texttt{howpublished} for \texttt{@misc})---plus six-pattern regex scans for local paths and PII across all $8$ repository files (without offline remote DOI resolution). These bounded computational tests do not constitute proofs of arbitrary-dimension geometric statements and do not extend the analytic thresholds of Theorems~\ref{thm:twins}--\ref{thm:short-chowla} to small fields such as $q = 3, 5$.
-\item \emph{Prose geometric and analytic proofs} (Sections~\ref{sec:progressions}--\ref{sec:proofs}): carry the general arguments linking the $12$ published external logical proof inputs (Sawin~\cite{Sawin2024}, Sawin--Shusterman~\cite{SawinShusterman2022}, Wan--Zhang~\cite{WanZhang2026}, Das--Howe~\cite{DasHowe2024}, Deligne~\cite{DeligneSGA45,Deligne1980}, Deligne--Lusztig~\cite{DeligneLusztig1976}, Katz~\cite{Katz1993}, BBD~\cite{BBD82}, Fulton~\cite{Fulton1998}, SGA~5~\cite{SGA5}, and Jouanolou~\cite{Jouanolou1983}) and the arithmetic certificates above to Theorems~\ref{thm:twins}--\ref{thm:short-chowla} and Corollaries~\ref{cor:twins-seq} and~\ref{cor:small-rad-seq} (with~\cite{Katz2001} cited only at Section~\ref{sec:intro} for background Betti-bound comparison and~\cite{GouWangXu2026,SawinShusterman2025} cited transparently as prior art for attribution and quantitative comparison only, with Lemma~\ref{lem:aug-bezout} proved self-contained with zero logical dependence on either prior-art preprint).
+\item \emph{Zero-axiom Lean~4.36.0 arithmetic certificate} (\texttt{lean/\allowbreak FqGoldbachBounds.lean}, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak decide}, zero \texttt{Classical.\allowbreak choice}, zero \texttt{propext}, zero \texttt{Quot.\allowbreak sound}; every \texttt{\#print axioms} check reports no axioms): formally certifies the $18$ listed arithmetic statements---comprising the Taylor-remainder integer inequality $e < \frac{27183}{10000}$, the universal cleared-denominator bihomogeneous saddle identity~\eqref{eq:gen-saddle-id} for all rational $\rho > \frac{1}{2}$, the universal hyperplane-excision saddle identity~\eqref{eq:he-saddle-id} for all rational $u_0 \in (0, 1)$, the final integer threshold, tail-adjusted $Q_\mu$, and Euclidean power-chain inequalities for Theorem~\ref{thm:twins} ($6{,}044{,}486$), Theorem~\ref{thm:goldbach}(i) ($27{,}435{,}716$), Theorem~\ref{thm:goldbach}(ii) ($7{,}936{,}316$), and Theorem~\ref{thm:small-rad} ($21{,}304{,}655$ plus the $3.92\times$ $\alpha_0^{\mathrm{SR}}$ boost), the explicit power-saving certificates $\delta_{\mathrm{B}}(2 \times 10^{14}) > \frac{1}{24}$ and $\delta_{\mathrm{B}}(10^{200}) > \frac{2}{25}$ of Corollary~\ref{cor:explicit-delta}, the two Theorem~\ref{thm:short-chowla} integer threshold instances $(s, \eta) = (1, \frac{1}{2})$ and $(2, \frac{1}{2})$, the numerical comparison $6{,}044{,}486 < 685{,}090\, p^2$ for all integers $p \ge 3$, and the coprime diagonal-wall integer inequalities of Proposition~\ref{prop:triple-wall} (\texttt{triple\_\allowbreak prime\_\allowbreak diagonal\_\allowbreak wall}). It does \emph{not} formalize $\ell$-adic cohomology, Betti specialization, Das--Howe inclusion--exclusion, or analytic prime-polynomial asymptotics.
+\item \emph{Bounded finite-instance, directed rational-interval, and $60$-digit \texttt{Decimal} audit} (\texttt{python/\allowbreak verify\_\allowbreak goldbach\_\allowbreak twins.py}, pure Python standard library combining exact \texttt{int}/\allowbreak\texttt{Fraction} and directed rational-interval arithmetic, floating-point Rankin/\allowbreak HE scans, and $60$-digit \texttt{Decimal} checks): checks symbolic bidegrees $\le (1, 1)$ on representative $(s, n_i, L, e_{\mathrm{rad}})$ systems; checks every Case~I entry condition, Jacobian invertibility, and exact norm and discriminant values and signs exhaustively over $\mathbb{F}_3$ and $\mathbb{F}_5$ (including $p \mid n_i$, constant and non-squarefree $D$, and $T^p$, $T^p + T$ derivative boundary checks); checks~\eqref{eq:deg1-exact} over $\mathbb{F}_3, \mathbb{F}_5, \mathbb{F}_7$; in \texttt{[V4]}, checks~\eqref{eq:smooth-mobius}, the uniform bound~\eqref{eq:omega-sublinear}, Rankin bounds, and Regimes~I--III tail exponents and margins for Theorems~\ref{thm:twins} and~\ref{thm:goldbach}(ii); in \texttt{[V5]}, executes the exact integer/\allowbreak rational floor and full-period monotonicity proofs (periods $315$, $616$, $14{,}500$, $15$) together with floating-point hyperplane-excision log-defect scans against the analytic constant bounds~\eqref{eq:he-grid1}--\eqref{eq:he-grid2} over $10 \le n \le 200$ full grids and extreme points through $n = 20{,}000$; in \texttt{[V6]}, checks~\eqref{eq:chi-uv},~\eqref{eq:chi-saddle},~\eqref{eq:he-saddle-id}, the Pascal hyperplane-excision recurrence, and direct Chern-class $\chi_c$ evaluation on ten $(a, b)$ pairs (including $a = 1$); in \texttt{[V8]}, verifies exact $k$-free Mirsky inclusion--exclusion counts, the $s \ge 3$ diagonal wall, the $\mathbb{F}_5$ $\kappa(L)$-rigidity counterexamples of Remark~\ref{rem:kappa-rigidity}, and the $62/62$ Swan~\cite[Corollary~3]{Swan1962} $0/1$-lift mod-$8$ parity, Berlekamp discriminant examples, and $q = 2$ Goldbach parity checks of Remark~\ref{rem:char2-obstruction}; in \texttt{[V9]}, exhaustively verifies the $s = 3$ Case~II Chowla residue-class decompositions and all $236$ joint $3$-block CRT determinants; in \texttt{[V10]}, checks all v2.0 thresholds and equal-$\varepsilon$ ($\varepsilon \downarrow 0$) / fixed-$\varepsilon = 10^{-3}$ continuous-infimum brackets under both $Q_1^{\mathrm{pub}}$ and $Q_1^{\mathrm{ex}}$, executes exact \texttt{Fraction} directed rational-interval $1\mathrm{D}$ global infeasibility/\allowbreak feasibility certificates for $q_* \in (1.923020 \times 10^{14}, 1.923021 \times 10^{14})$ (including the prime $192{,}301{,}000{,}000{,}007$, the fixed split at $1.924 \times 10^{14}$, and $10^{200}$) and for both single-$\PP^b$ crossovers ($1.075993 \times 10^{15}$ vs.\ $1.0760 \times 10^{15}$ separate-ratio and $2.809494 \times 10^{15}$ vs.\ $2.8095 \times 10^{15}$ shared-ratio), provides finite numerical illustrations at $q = 10^{200}, 10^{1000}$ of the analytic $\lim_{q \to \infty} \delta_{\mathrm{PP}}^{\mathrm{opt}}(q) = \frac{1}{10}$ theorem proved in Section~\ref{sec:proofs}, verifies both quantitative slopes $\alpha_0^{\mathrm{TP}}$ and $\alpha_0^{\mathrm{SR}}$ ($3.9215\times$ boost), and parses the TikZ \texttt{coordinates} blocks of Figure~\ref{fig:thresholds-delta}(b) to verify every plotted point within $0.002$; and in \texttt{[V11]}, performs strict field-level \texttt{refs.bib}/\allowbreak\texttt{main.tex}/\allowbreak\texttt{README.md}/\allowbreak\texttt{CITATION.cff}/\allowbreak\texttt{FqGoldbachBounds.lean} consistency, citation, label, and duplicate-key checks across all $16$ bibliography entries---verifying published-venue metadata (DOI/\allowbreak ISBN/\allowbreak\emph{Ast\'erisque}) on all $14$ published records ($9$ journal articles and $5$ books/\allowbreak proceedings, comprising $11$ external logical proof inputs plus $3$ outside-proof background/\allowbreak boundary references~\cite{Katz2001,Swan1962,Berlekamp1976}) and zero-preprint exclusion outside the $2$ disclosed prior-art entries \texttt{GouWangXu2026} (\texttt{arXiv:2611.18825}) and \texttt{SawinShusterman2025} (\texttt{arXiv:2506.17071}), plus seven-pattern regex scans for local paths, emails, and PII across all $8$ repository files. These bounded computational tests do not constitute proofs of arbitrary-dimension geometric statements and do not extend the analytic thresholds of Theorems~\ref{thm:twins}--\ref{thm:short-chowla} to small fields such as $q = 3, 5$.
+\item \emph{Prose geometric and analytic proofs} (Sections~\ref{sec:progressions}--\ref{sec:proofs}): carry the general arguments linking the $11$ published external logical proof inputs (Sawin~\cite{Sawin2024}, Sawin--Shusterman~\cite{SawinShusterman2022}, Wan--Zhang~\cite{WanZhang2026}, Das--Howe~\cite{DasHowe2024}, Deligne~\cite{DeligneSGA45,Deligne1980}, Katz~\cite{Katz1993}, BBD~\cite{BBD82}, Fulton~\cite{Fulton1998}, SGA~5~\cite{SGA5}, and Jouanolou~\cite{Jouanolou1983}) and the arithmetic certificates above to Theorems~\ref{thm:twins}--\ref{thm:short-chowla} and Corollaries~\ref{cor:twins-seq}, \ref{cor:explicit-delta}, and~\ref{cor:small-rad-seq} (with~\cite{Katz2001}, \cite{Swan1962}, and~\cite{Berlekamp1976} cited only outside the proof sections---in Sections~\ref{sec:intro}, \ref{sec:barriers}, and~\ref{sec:verification}---and strictly excluded from Sections~\ref{sec:progressions}--\ref{sec:proofs}, and~\cite{GouWangXu2026,SawinShusterman2025} cited transparently as prior art for attribution and quantitative comparison only, with Lemma~\ref{lem:aug-bezout} proved self-contained with zero logical dependence on either prior-art preprint).
 \end{enumerate}
 
 \bibliographystyle{amsplain}

@@ -10,13 +10,13 @@ rational / 60-digit Decimal inequalities:
   [V2] Exhaustive strict Case I finite-field checks (a1*b2-a2*b1=-sigma*D, joint CRT, Jacobian, exact norm/disc values & signs, T^p/T^p+T boundaries)
   [V3] Exact degree-1 progression identities (Lemma 2.1) over F_3, F_5, F_7
   [V4] Exhaustive D0-smooth Mobius identity & all three Theorem A tail regimes (eps = 1/1000)
-  [V5] Full (j, k) divisor-switching grid defect checks (exact full-period global maxima + n = 10..200 full, n = 10..20000 extremes)
-  [V6] General-ratio saddle identity & independent Chern-class vs transformed chi_c checks (10 pairs, incl. a = 1)
-  [V7] Exact Fraction threshold certifications (Theorems A, B, C, D)
-  [V8] s >= 3 diagonal sieve wall (coprime & gcd != 1) & exact Mirsky-Carlitz k-free checks over F_3, F_5
+  [V5] Full (j, k) divisor-switching grid checks (exact int/Fraction floor & full-period monotonicity proofs + float HE log-defect scans, n = 10..200 full, n = 10..20000 extremes)
+  [V6] General-ratio & hyperplane-excision saddle identities, Pascal excision recurrence & independent Chern-class vs transformed chi_c checks (10 pairs, incl. a = 1)
+  [V7] Exact Fraction threshold & explicit delta_B certifications (Theorems A, B(i), B(ii), C, D & Cor. delta_B)
+  [V8] s >= 3 diagonal sieve wall (coprime & gcd != 1), F_5 kappa(L)-rigidity witnesses, F_2 Swan Cor. 3 (62/62 0/1-lift mod-8 parity), Berlekamp discriminant examples & q = 2 parity wall, and Mirsky-Carlitz k-free checks
   [V9] Exhaustive s = 3 Case II Chowla residue-class & CRT checks over F_3, F_5
-  [V10] 60-digit Decimal checks of specified thresholds, unit-width continuous-infimum brackets, and alpha_0
-  [V11] Manuscript label/citation cross-reference, README table alignment, refs.bib published-venue metadata check, and 6-pattern PII regex scan (offline; no remote DOI check)
+  [V10] Directed Fraction rational-interval 1D global crossover certificates (Goldbach q_* incl. prime 192301000000007, 1.924e14, 10^200; Single-P^b separate & shared ratios), 60-digit Decimal threshold/infimum checks, finite numerical illustrations of delta_PP^opt -> 1/10, alpha_0 slopes, and automated Figure 1(b) TikZ coordinate verification
+  [V11] Strict field-level cross-file parity (comparator-guarded 1.923 check, structured CITATION.cff YAML parser, README/Table 1 row-by-row parity, bound Lean 18-thm count, 16-entry refs.bib published-venue & outside-proof audit, and 7-pattern PII/email regex scan)
 
 Note on scope: These bounded finite-field checks and numerical audits do not
 replace the general cohomological and analytic proofs in paper/main.tex.
@@ -733,18 +733,48 @@ def verify_V4_smooth_mobius_and_tail():
     net_r3 = Decimal(1) / Decimal(315) - Decimal(1) / Decimal(630) - alpha_r3 * c_r3
     assert net_r3 >= Decimal(1) / Decimal(1260) - Decimal("1e-50")
 
-    return {"identity_cases": out, "Q2a_upper_bound_eps_1_1000": round(float(Q2a_eps_ub), 2), "all_three_regimes_ok": True}
+    # Check Lemma smooth-mobius(ii): omega(h) <= 2*sqrt(n) + 2*n/log_q(n) uniformly over all deg h < n (n >= 2)
+    omega_checked = 0
+    for p_test, max_n in [(3, 6), (5, 4)]:
+        for n in range(2, max_n + 1):
+            ub = 2.0 * math.sqrt(n) + (2.0 * n) / (math.log(n) / math.log(p_test))
+            for deg in range(0, n):
+                for coeffs in itertools.product(range(p_test), repeat=deg):
+                    h = list(coeffs) + [1]
+                    om = len(poly_factor_small(h, p_test))
+                    assert om <= ub + 1e-12, f"omega(h) bound failed at p={p_test}, n={n}, h={h}: {om} > {ub}"
+                    omega_checked += 1
+
+    # Also verify Theorem B(ii) (Uniform Prime Pairs, q >= 7,936,316) Grid 1 Regimes I-III at eps = 1/1000
+    th_pp = Fraction(25, 29)
+    be_pp = Fraction(429, 500)
+    assert th_pp - be_pp == Fraction(59, 14500)
+    th1_pp = be_pp / (th_pp - eps)
+    assert th1_pp == Fraction(24882, 24971)
+    ratio_pp = (1 + th1_pp) / (1 - th1_pp)
+    assert ratio_pp == Fraction(49853, 89)
+    Q2a_pp_ub = (e_hi ** 2) * (ratio_pp ** 2)
+    assert Q2a_pp_ub < 7_936_316
+    q_pp = Decimal("7936316")
+    delta1_pp = Decimal("0.5") - (e_true * Decimal(49853) / Decimal(89)).ln() / q_pp.ln()
+    assert Decimal(0) < delta1_pp < Decimal("0.5")
+
+    return {
+        "identity_cases": out,
+        "omega_sublinear_checked": omega_checked,
+        "Q2a_upper_bound_eps_1_1000": round(float(Q2a_eps_ub), 2),
+        "Q2a_pp_upper_bound_eps_1_1000": round(float(Q2a_pp_ub), 2),
+        "all_three_regimes_ok": True,
+    }
 
 
 # ============================================================================
-# [V5] Full (j, k) Divisor-Switching Grid Linear-Defect Verification
+# [V5] Full (j, k) Divisor-Switching Grid Linear & Hyperplane-Excision Defects
 # ============================================================================
 def verify_V5_full_grid_defects():
     configs = [
         ("Theorem A (Twin Primes, sigma=+1, rho=77/16)", Fraction(6, 7), Fraction(269, 315), Fraction(77, 16), +1, "const", False, Fraction(0), Fraction(-4), 315, (1, 224), (1, 8)),
-        ("Theorem B (Uniform Goldbach, sigma=-1, rho=35/4)", Fraction(15, 17), Fraction(48, 85), Fraction(35, 4), -1, "full", True, Fraction(31, 4), Fraction(23, 4), 85, (27, 38), (3, 4)),
-        ("Theorem B (Uniform Prime Pairs, sigma=+1, rho=35/4; conservative envelope e_rad=n for deg h<n)", Fraction(15, 17), Fraction(48, 85), Fraction(35, 4), +1, "full", True, Fraction(0), Fraction(0), 85, (27, 38), (4, 5)),
-        ("Theorem C (Small-Rad Goldbach, sigma=-1, rho=13/2)", Fraction(13, 15), Fraction(3, 5), Fraction(13, 2), -1, "const", True, Fraction(9, 2), Fraction(5, 2), 15, (4, 7), (2, 5)),
+        ("Theorem C (Small-Rad Goldbach, sigma=-1, rho=13/2, b_bez)", Fraction(13, 15), Fraction(3, 5), Fraction(13, 2), -1, "const", True, Fraction(9, 2), Fraction(5, 2), 15, (4, 7), (2, 5)),
     ]
     results = []
     for name, th, be, rho, sigma, dmode, chk1, ub1, ub2, exp_period, exp_incs, exp_mins in configs:
@@ -782,7 +812,6 @@ def verify_V5_full_grid_defects():
             K = int(th * n)
             z = int(be * n)
             e_rad = m if dmode == "full" else 0
-            # Grid 1 extreme (j, k) = (K + 1, z)
             j1, k1 = K + 1, z
             L1 = j1 - k1 - d_shift
             assert L1 >= 1 and j1 >= 9 and (n - k1) >= 2
@@ -799,7 +828,6 @@ def verify_V5_full_grid_defects():
                 if d1 > period_max_d1:
                     period_max_d1 = d1
                     period_max_d1_wit = (n, j1, k1)
-            # Grid 2 extreme (j, k) = (K + 1, n - 1 - z)
             j2, k2 = K + 1, n - 1 - z
             L2 = j2 - k2 - d_shift
             assert L2 >= 1 and j2 >= 9 and (n - k2) >= 2
@@ -818,8 +846,6 @@ def verify_V5_full_grid_defects():
         assert min_n1_all >= 9 and min_n2_all >= 2
         if not chk1:
             assert min_L1_wit == (10, 9, 8), f"Expected Theorem A Grid 1 min_L=1 at (10,9,8), got {min_L1_wit}"
-            # Full-period global maximum for Theorem A Range 2b (e_rad = 0):
-            # at (n, j, k) = (274, 235, 40), K=234, z=233, L=195, b=934, b - (77/16)*L = -71/16 <= -4
             assert period_max_d2 == Fraction(-71, 16), f"Expected Theorem A period_max_d2=-71/16, got {period_max_d2}"
             assert period_max_d2_wit == (274, 235, 40), f"Expected witness (274,235,40), got {period_max_d2_wit}"
 
@@ -838,7 +864,7 @@ def verify_V5_full_grid_defects():
                     if chk1:
                         b = 2 * j - 2 + e_rad
                         d = b - rho * L
-                        assert d <= ub1, f"{name} Range 2a exceeded {ub1}: {d} at n={n},j={j},k={k}"
+                        assert d <= ub1
                         if d > max_d1:
                             max_d1 = d
             for j in range(K + 1, m + 1):
@@ -847,13 +873,13 @@ def verify_V5_full_grid_defects():
                     assert L >= min_L2 and L >= 1 and j >= 9 and (n - k) >= 2
                     b = 2 * (j + n - k) - 4 + e_rad
                     d = b - rho * L
-                    assert d <= ub2, f"{name} Range 2b exceeded {ub2}: {d} at n={n},j={j},k={k}"
+                    assert d <= ub2
                     if d > max_d2:
                         max_d2 = d
         if not chk1:
-            assert max_d2 == Fraction(-79, 16), f"Expected Theorem A n<=200 max_d2=-79/16, got {max_d2}"
+            assert max_d2 == Fraction(-79, 16)
 
-        # 3. Also check extreme grid points across 10 <= n <= 20,000
+        # 3. Extreme grid points across 10 <= n <= 20,000
         for n in range(10, 20_001):
             m = n + d_shift
             K = int(th * n)
@@ -863,13 +889,11 @@ def verify_V5_full_grid_defects():
             L1 = j1 - k1 - d_shift
             assert L1 >= min_L1 and j1 >= 9 and (n - k1) >= 2
             if chk1:
-                d1 = (2 * j1 - 2 + e_rad) - rho * L1
-                assert d1 <= period_max_d1 <= ub1
+                assert (2 * j1 - 2 + e_rad) - rho * L1 <= period_max_d1 <= ub1
             j2, k2 = K + 1, n - 1 - z
             L2 = j2 - k2 - d_shift
             assert L2 >= min_L2 and j2 >= 9 and (n - k2) >= 2
-            d2 = (2 * (j2 + n - k2) - 4 + e_rad) - rho * L2
-            assert d2 <= period_max_d2 <= ub2
+            assert (2 * (j2 + n - k2) - 4 + e_rad) - rho * L2 <= period_max_d2 <= ub2
 
         results.append({
             "name": name,
@@ -887,8 +911,119 @@ def verify_V5_full_grid_defects():
             "extremes_checked_up_to": 20_000,
         })
 
+    # 4. Exact integer/rational full-period floor & monotonicity proofs + floating-point HE log-defect scans
+    #    for Theorem B(i) (27,435,716) & Theorem B(ii) (7,936,316) against the exact analytic bounds (eq:he-grid1/2)
+    getcontext().prec = 60
+    he_configs = [
+        ("Theorem B(i) (HE Uniform Goldbach, sigma=-1, u0=3/77)", Fraction(7, 8), Fraction(45, 77), Fraction(3, 77), -1, True, 616, (179, 283), (3, 4)),
+        ("Theorem B(i) alt (HE period-24, sigma=-1, u0=7/180)", Fraction(7, 8), Fraction(7, 12), Fraction(7, 180), -1, True, 24, (7, 11), (3, 4)),
+        ("Theorem B(ii) (HE Uniform Prime Pairs, sigma=+1, u0=27/500)", Fraction(25, 29), Fraction(429, 500), Fraction(27, 500), +1, False, 14500, (59, 10441), (1, 8)),
+    ]
+    for name, th, be, u0, sigma, chk1, exp_period, exp_incs, exp_mins in he_configs:
+        period = math.lcm(th.denominator, be.denominator)
+        assert period == exp_period
+        d_shift = 1 if sigma == -1 else 0
+        dK, dz = int(th * period), int(be * period)
+        inc_L1, inc_L2 = dK - dz, dK + dz - period
+        assert (inc_L1, inc_L2) == exp_incs and inc_L1 > 0 and inc_L2 > 0
+
+        th_d = Decimal(th.numerator) / Decimal(th.denominator)
+        be_d = Decimal(be.numerator) / Decimal(be.denominator)
+        u_d = Decimal(u0.numerator) / Decimal(u0.denominator)
+        ln_1p2u = (Decimal(1) + Decimal(2) * u_d).ln()
+        ln_1pu = (Decimal(1) + u_d).ln()
+        M1_d = (Decimal(1) / u_d) * ((Decimal(1) + Decimal(2) * u_d) ** (Decimal(4) * th_d / (th_d - be_d))) * ((Decimal(1) + u_d) ** (Decimal(1) / (th_d - be_d)))
+        M2_d = (Decimal(1) / u_d) * ((Decimal(1) + Decimal(2) * u_d) ** (Decimal(4) + Decimal(4) / (th_d + be_d - Decimal(1)))) * ((Decimal(1) + u_d) ** (Decimal(1) / (th_d + be_d - Decimal(1))))
+        ln_M1u = (M1_d * u_d).ln()
+        ln_M2u = (M2_d * u_d).ln()
+        assert Decimal(4) * ln_1p2u < ln_M1u and Decimal(4) * ln_1p2u < ln_M2u
+        if chk1:
+            assert abs((Decimal(4) * ln_1p2u - ln_M1u) * Decimal(dK) + ln_M1u * Decimal(dz) + ln_1pu * Decimal(period)) < Decimal("1e-50")
+        assert abs((Decimal(4) * ln_1p2u - ln_M2u) * Decimal(inc_L2) + (Decimal(4) * ln_1p2u + ln_1pu) * Decimal(period)) < Decimal("1e-50")
+
+        # Analytic constant upper bounds from eq:he-grid1 & eq:he-grid2
+        ub1_f = float(((M1_d * u_d) ** d_shift) * ((Decimal(1) + u_d) ** d_shift) * ((Decimal(1) + Decimal(2) * u_d) ** (-4)))
+        ub2_f = float(((M2_d * u_d) ** d_shift) * ((Decimal(1) + u_d) ** d_shift) * ((Decimal(1) + Decimal(2) * u_d) ** (4 * d_shift - 8)))
+        ln_1p2u_f, ln_1pu_f = float(ln_1p2u), float(ln_1pu)
+        ln_M1u_f, ln_M2u_f = float(ln_M1u), float(ln_M2u)
+
+        min_L1, min_L2 = 10**9, 10**9
+        min_L1_wit, min_L2_wit = None, None
+        max_cf1, max_cf2 = 0.0, 0.0
+        max_cf2_wit = None
+        for n in range(10, 10 + period):
+            m = n + d_shift
+            K = int(th * n)
+            z = int(be * n)
+            e_rad = m if sigma == -1 else (n - 1)
+            j1, k1 = K + 1, z
+            L1 = j1 - k1 - d_shift
+            assert L1 >= 1 and j1 >= 9 and (n - k1) >= 2
+            if L1 < min_L1:
+                min_L1, min_L1_wit = L1, (n, j1, k1)
+            if chk1:
+                cf1 = math.exp((4 * j1 - 4) * ln_1p2u_f + e_rad * ln_1pu_f - L1 * ln_M1u_f)
+                assert cf1 <= ub1_f + 1e-12
+                if cf1 > max_cf1:
+                    max_cf1 = cf1
+            j2, k2 = K + 1, n - 1 - z
+            L2 = j2 - k2 - d_shift
+            assert L2 >= 1 and j2 >= 9 and (n - k2) >= 2
+            if L2 < min_L2:
+                min_L2, min_L2_wit = L2, (n, j2, k2)
+            cf2 = math.exp((4 * (j2 + n - k2) - 8) * ln_1p2u_f + e_rad * ln_1pu_f - L2 * ln_M2u_f)
+            assert cf2 <= ub2_f + 1e-12
+            if cf2 > max_cf2:
+                max_cf2, max_cf2_wit = cf2, (n, j2, k2)
+        assert (min_L1, min_L2) == exp_mins
+
+        # Full (j, k) grid check for 10 <= n <= 200
+        for n in range(10, 201):
+            m = n + d_shift
+            K = int(th * n)
+            z = int(be * n)
+            e_rad = m if sigma == -1 else (n - 1)
+            if chk1:
+                for j in range(K + 1, m + 1):
+                    for k in range(1, z + 1):
+                        L = j - k - d_shift
+                        assert L >= min_L1
+                        assert math.exp((4 * j - 4) * ln_1p2u_f + e_rad * ln_1pu_f - L * ln_M1u_f) <= ub1_f + 1e-12
+            for j in range(K + 1, m + 1):
+                for k in range(0, n - z):
+                    L = j - k - d_shift
+                    assert L >= min_L2
+                    assert math.exp((4 * (j + n - k) - 8) * ln_1p2u_f + e_rad * ln_1pu_f - L * ln_M2u_f) <= ub2_f + 1e-12
+
+        # Extreme-point check through n = 20,000
+        for n in range(10, 20_001):
+            m = n + d_shift
+            K, z = int(th * n), int(be * n)
+            e_rad = m if sigma == -1 else (n - 1)
+            L1 = K + 1 - z - d_shift
+            L2 = K + z - m + 2
+            assert L1 >= min_L1 and L2 >= min_L2
+            if chk1:
+                assert math.exp((4 * (K + 1) - 4) * ln_1p2u_f + e_rad * ln_1pu_f - L1 * ln_M1u_f) <= max_cf1 + 1e-9
+            assert math.exp((4 * (K + 1 + z + 1) - 8) * ln_1p2u_f + e_rad * ln_1pu_f - L2 * ln_M2u_f) <= max_cf2 + 1e-9
+
+        results.append({
+            "name": name,
+            "period_max_defect_2a": f"const<={max_cf1:.4f}" if chk1 else "Sawin-Thm-1.1",
+            "period_max_defect_2b": f"const<={max_cf2:.4f}",
+            "period_max_2b_wit": max_cf2_wit,
+            "max_defect_2a_n_le_200": f"<= {ub1_f:.4f}" if chk1 else "Sawin-Thm-1.1",
+            "max_defect_2b_n_le_200": f"<= {ub2_f:.4f}",
+            "grid1_min_L": min_L1,
+            "grid1_min_wit": min_L1_wit,
+            "grid2_min_L": min_L2,
+            "grid2_min_wit": min_L2_wit,
+            "period": period,
+            "period_incs": (inc_L1, inc_L2),
+            "extremes_checked_up_to": 20_000,
+        })
+
     # Verify why general admissible partitions require n >= n_0(theta, beta):
-    # At theta=3/5, beta=59/100, sigma=-1 (m=n+1), n=11 gives K=6, z=6, (j,k)=(7,6) => L=0!
     assert int(Fraction(3, 5) * 11) + 1 - int(Fraction(59, 100) * 11) - 1 == 0
     return results
 
@@ -959,6 +1094,26 @@ def verify_V6_saddle_and_chi():
         v = (2 * rho - 1) / (2 * rho)
         assert 0 < u < 1 and 0 < v < 1
         assert (u + v + 2 * u * v) / ((1 - u * v) * v) == (2 * rho / (2 * rho - 1)) ** 2
+    # Universal Hyperplane-Excision saddle identity (eq:he-saddle-id) at v0 = 1/(1+2u0)
+    he_us = [Fraction(1, 24), Fraction(3, 77), Fraction(7, 180), Fraction(27, 500), Fraction(1, 22), Fraction(1, 31), Fraction(1, 21), Fraction(1, 33)]
+    for u0 in he_us:
+        assert 0 < u0 < 1
+        v0 = Fraction(1, 1) / (1 + 2 * u0)
+        assert (u0 + v0 + 2 * u0 * v0) / ((1 - u0 * v0) * v0) == (1 + 2 * u0) ** 2
+        C_u0 = (1 + u0) * (1 + 2 * u0) / (2 * u0 * (1 - u0) ** 3)
+        assert C_u0 > Fraction(3, 2)
+    # Pascal recurrence induction for Lemma lem:hyperplane-excision (including e > L!)
+    # Verify B(a, r) = sum_{k=0}^{min(a, r)} C(r, k) B(a-k, 0) satisfies B(a, r) = B(a, r-1) + B(a-1, r-1)
+    B0 = [1] + [3 ** a + a for a in range(1, 9)]
+    B = [[0] * 10 for _ in range(9)]
+    for a in range(9):
+        B[a][0] = B0[a]
+    for r in range(1, 10):
+        B[0][r] = B0[0]
+        for a in range(1, 9):
+            B[a][r] = B[a][r - 1] + B[a - 1][r - 1]
+            closed = sum(math.comb(r, k) * B0[a - k] for k in range(min(a, r) + 1))
+            assert B[a][r] == closed
     chi_pairs = [(1, 3), (1, 5), (2, 4), (3, 6), (4, 8), (3, 9), (4, 12), (5, 15), (4, 16), (3, 15)]
     for a, b in chi_pairs:
         chi_tr = exact_chi_gen(a, b)
@@ -972,11 +1127,11 @@ def verify_V6_saddle_and_chi():
         v = (2 * rho - 1) / (2 * rho)
         ub = Fraction(1, 1) / ((1 - u) * (1 - v)) * (u ** (-a)) * (((2 * rho / (2 * rho - 1)) ** 2) ** b)
         assert abs(chi_ch) <= ub
-    return {"saddle_rhos_verified": len(rhos), "exact_chi_pairs_verified": len(chi_pairs)}
+    return {"saddle_rhos_verified": len(rhos), "he_saddles_verified": len(he_us), "exact_chi_pairs_verified": len(chi_pairs)}
 
 
 # ============================================================================
-# [V7] Exact Fraction Threshold Certifications (Theorems A, B, C, D)
+# [V7] Exact Fraction Threshold Certifications (Theorems A, B(i), B(ii), C, D & delta_B)
 # ============================================================================
 def verify_V7_exact_thresholds():
     e_taylor = sum(Fraction(1, math.factorial(k)) for k in range(13)) + Fraction(1, 12 * math.factorial(12))
@@ -993,16 +1148,48 @@ def verify_V7_exact_thresholds():
     assert Q1_tp < Q0_TP and Q2a_tp_eps < Q0_TP and Q2b_tp_sq < Fraction(Q0_TP ** 2)
     assert Q0_TP < 685_090 * (3 ** 2)
 
-    # Theorem B (Uniform Binary Goldbach 1+1 & Uniform Prime Pairs): Q0 = 72,919,398
-    th_gb, be_gb, rho_gb = Fraction(15, 17), Fraction(48, 85), Fraction(35, 4)
-    assert (2 - rho_gb) * th_gb + rho_gb * be_gb + 1 == Fraction(-1, 68)
-    assert (2 - rho_gb) * (th_gb + be_gb - 1) + 3 == Fraction(-3, 170)
-    Q0_GB = 72_919_398
-    Q1_gb = (2 ** 17) * 64 * (e_hi ** 2)
-    Q2_gb = ((4 * rho_gb - 2) ** 4) * ((2 * rho_gb / (2 * rho_gb - 1)) ** 70)
-    assert Q1_gb < Q0_GB and Q2_gb < Q0_GB
+    # Theorem B(i) (Uniform Binary Goldbach 1+1 via Hyperplane Excision): Q0_GB = 27,435,716
+    th_gb, be_gb, u0_gb = Fraction(7, 8), Fraction(45, 77), Fraction(3, 77)
+    assert th_gb - be_gb == Fraction(179, 616) and th_gb + be_gb - 1 == Fraction(283, 616)
+    Q0_GB = 27_435_716
+    Q1_gb = (4 ** 8) * (Fraction(15, 2) ** 2) * (e_hi ** 2)
+    assert Q1_gb < Q0_GB
+    # Exact cleared-denominator Euclidean power-chain inequalities (mirroring Lean 4)
+    assert ((83 ** 14 * 80 ** 4) ** 616) * ((77 ** 4) ** 179) < ((Q0_GB * 3 ** 4) ** 179) * ((77 ** 18) ** 616)
+    assert ((83 ** 16 * 80 ** 4) ** 616) * ((77 ** 4 * 83 ** 16) ** 283) < ((Q0_GB * 3 ** 4 * 77 ** 16) ** 283) * ((77 ** 20) ** 616)
 
-    # Theorem C (Small-Radical Binary Goldbach): Q0 = 21,304,655
+    # Theorem B(ii) (Uniform Prime Pairs via omega(h)=o_q(n) + Hyperplane Excision): Q0_PP = 7,936,316
+    th_pp, be_pp, eps_pp, u0_pp = Fraction(25, 29), Fraction(429, 500), Fraction(1, 1000), Fraction(27, 500)
+    assert th_pp - be_pp == Fraction(59, 14500) and th_pp + be_pp - 1 == Fraction(10441, 14500)
+    Q0_PP = 7_936_316
+    th1_pp = be_pp / (th_pp - eps_pp)
+    assert th1_pp == Fraction(24882, 24971)
+    assert (2 ** 29) * (27 ** 4) * (27183 ** 4) < (Q0_PP ** 2) * (4 ** 4) * (10000 ** 4)
+    assert (e_hi ** 2) * (((1 + th1_pp) / (1 - th1_pp)) ** 2) < Q0_PP
+    # Exact M2^4 < Q0_PP verified via 7-step exact rational Euclidean chain
+    X_pp = (Fraction(277, 250) ** 16) * (Fraction(527, 500) ** 4)
+    Y_pp = Fraction(Q0_PP, 1) / ((Fraction(500, 27) ** 4) * (Fraction(277, 250) ** 16))
+    y1 = Fraction(128362814921, 62500000000)
+    x1 = Fraction(1509663586149, 1000000000000)
+    y2 = Fraction(1360438880277, 1000000000000)
+    x2 = Fraction(27742216281, 25000000000)
+    y3 = Fraction(1104782397873, 1000000000000)
+    x3 = Fraction(40177636913, 40000000000)
+    y4 = Fraction(1002166732011, 1000000000000)
+    assert y1 * X_pp <= Y_pp and X_pp <= x1 * (y1 ** 2) and y2 * x1 <= y1 and x1 <= x2 * y2
+    assert y3 * (x2 ** 2) <= y2 and x2 <= x3 * y3 and y4 * (x3 ** 22) <= y3 and (x3 ** 12) < (y4 ** 25)
+
+    # Corollary (Explicit delta_B(q) vs GWX 1/24): certified at q = 2*10^14 and q = 10^200
+    q_2e14 = 2 * 10 ** 14
+    assert (4 ** 132) * (61 ** 40) * (27183 ** 40) < (q_2e14 ** 9) * (10 ** 40) * (10000 ** 40)
+    assert ((24 ** 112 * 23 ** 33) ** 8) < (q_2e14 ** 11) * ((22 ** 134) ** 8)
+    assert ((33 ** 60 * 32 ** 11) ** 24) < (q_2e14 ** 13) * ((31 ** 67) ** 24)
+    q_1e200 = 10 ** 200
+    assert (4 ** 150) * (11 ** 50) * (27183 ** 50) < q_1e200 * (2 ** 50) * (10000 ** 50)
+    assert ((23 ** 10 * 22 ** 3) ** 100) < q_1e200 * ((21 ** 12) ** 100)
+    assert ((35 ** 16 * 34 ** 3) ** 100) < q_1e200 * ((33 ** 18) ** 100)
+
+    # Theorem C (Small-Radical Binary Goldbach): Q0 = 21,304,655 & 3.92x alpha_0^SR boost
     th_sm, be_sm, rho_sm = Fraction(13, 15), Fraction(3, 5), Fraction(13, 2)
     assert (2 - rho_sm) * th_sm + rho_sm * be_sm == 0
     assert (2 - rho_sm) * (th_sm + be_sm - 1) + 2 == Fraction(-1, 10)
@@ -1010,6 +1197,8 @@ def verify_V7_exact_thresholds():
     Q1_sm = (2 ** 15) * 49 * (e_hi ** 2)
     Q2_sm = ((4 * rho_sm - 2) ** 4) * ((2 * rho_sm / (2 * rho_sm - 1)) ** 52)
     assert Q1_sm < Q0_SM and Q2_sm < Q0_SM
+    assert (Fraction(13, 12) ** 50) > (Fraction(25, 24) ** 98)
+    assert (Fraction(13, 12) ** 100) < (Fraction(25, 24) ** 197)
 
     # Theorem D (Short-Interval Chowla)
     short_table = []
@@ -1024,6 +1213,7 @@ def verify_V7_exact_thresholds():
     return {
         "Q0_TP": Q0_TP,
         "Q0_GB": Q0_GB,
+        "Q0_PP": Q0_PP,
         "Q0_SM": Q0_SM,
         "short_interval_entries": short_table,
     }
@@ -1154,9 +1344,154 @@ def verify_V8_barriers():
             "saw_shared_prime": saw_shared_prime,
         })
 
+    # 4. Remark kappa-rigidity witnesses over F_3, F_5:
+    #    (a) Step 1 all-squares tightness: |B(F_p)| = p^{L/2} for f1(w) = T^{2m} + w
+    for p_sq, m_sq in [(3, 1), (3, 2), (5, 1), (5, 2)]:
+        L_sq = 2 * m_sq
+        sq_set = set()
+        for hc in itertools.product(range(p_sq), repeat=m_sq):
+            h = list(hc) + [1]
+            h2 = poly_mul(h, h, p_sq)
+            sq_set.add(tuple(h2[:L_sq]))
+        assert len(sq_set) == p_sq ** m_sq
+    #    (b) Step 2 Hermite translation breakdown over F_5:
+    #        (L=3, n=4, j=2): |(\tilde{I}_2)_v(F_5)| = 4 at v=0,1,T,T+1 vs 2 at v=T^2+2
+    def _eval_mod(a, x, p_mod):
+        val = 0
+        for c in reversed(a):
+            val = (val * x + c) % p_mod
+        return val
+    counts_L3_j2 = {}
+    for vname, vpoly in [("0", [0, 0, 0, 0]), ("1", [1, 0, 0, 0]), ("T", [0, 1, 0, 0]), ("T+1", [1, 1, 0, 0]), ("T^2+2", [2, 0, 1, 0])]:
+        cnt = 0
+        for wc in itertools.product(range(5), repeat=3):
+            f = list(wc) + [0, 1]
+            fp = poly_deriv(f, 5)
+            g = [((fp[t] if t < len(fp) else 0) + vpoly[t]) % 5 for t in range(4)]
+            rts = [x for x in range(5) if _eval_mod(f, x, 5) == 0 and _eval_mod(g, x, 5) == 0]
+            if len(rts) >= 2:
+                cnt += len(rts) * (len(rts) - 1)
+        counts_L3_j2[vname] = cnt
+    assert counts_L3_j2["0"] == 4 and counts_L3_j2["T^2+2"] == 2
+    #        (L=4, n=4, j=3): |(\tilde{I}_3)_0(F_5)| = 0 vs |(\tilde{I}_3)_{T^2+1}(F_5)| = 6
+    cnt_j3 = {}
+    for vname, vpoly in [("0", [0, 0, 0, 0]), ("T^2+1", [1, 0, 1, 0])]:
+        cnt = 0
+        for wc in itertools.product(range(5), repeat=4):
+            f = list(wc) + [1]
+            fp = poly_deriv(f, 5)
+            g = [((fp[t] if t < len(fp) else 0) + vpoly[t]) % 5 for t in range(4)]
+            rts = [x for x in range(5) if _eval_mod(f, x, 5) == 0 and _eval_mod(g, x, 5) == 0]
+            if len(rts) >= 3:
+                cnt += len(rts) * (len(rts) - 1) * (len(rts) - 2)
+        cnt_j3[vname] = cnt
+    assert cnt_j3["0"] == 0 and cnt_j3["T^2+1"] == 6
+
+    # 5. Remark char2-obstruction witnesses over F_2[T] (and Berlekamp discriminant counterexample T^3 + w):
+    #    (a) Swan (1962, Cor. 3) mod-8 parity on 0/1 integer lifts: 62/62 squarefree monic polynomials of deg 2..6 over F_2
+    #        (Note: verifies Swan's exact mod-8 integer-lift formula over F_2; does not compute general F_{2^r} Berlekamp
+    #         discriminants beta(f) or Swan conductors, except the explicit counterexample beta(T^3 + w) = 1 below.)
+    def _disc_Z_exact(f_Z):
+        n_d = len(f_Z) - 1
+        fp_Z = [i * f_Z[i] for i in range(1, n_d + 1)]
+        m_d = 2 * n_d - 1
+        S = [[Fraction(0)] * m_d for _ in range(m_d)]
+        fd, fpd = list(reversed(f_Z)), list(reversed(fp_Z))
+        for r in range(n_d - 1):
+            for j, c in enumerate(fd):
+                S[r][r + j] = Fraction(c)
+        for r in range(n_d):
+            for j, c in enumerate(fpd):
+                S[(n_d - 1) + r][r + j] = Fraction(c)
+        det = Fraction(1)
+        for col in range(m_d):
+            piv = next((r for r in range(col, m_d) if S[r][col] != 0), None)
+            if piv is None:
+                return 0
+            if piv != col:
+                S[col], S[piv] = S[piv], S[col]
+                det = -det
+            val = S[col][col]
+            det *= val
+            for r in range(col + 1, m_d):
+                if S[r][col] != 0:
+                    fac = S[r][col] / val
+                    for c in range(col, m_d):
+                        S[r][c] -= fac * S[col][c]
+        assert det.denominator == 1
+        return (-det.numerator) if ((n_d * (n_d - 1) // 2) % 2) else det.numerator
+
+    swan_verified = 0
+    for deg in range(2, 7):
+        for coeffs in itertools.product(range(2), repeat=deg):
+            f = list(coeffs) + [1]
+            if poly_deg(poly_gcd(f, poly_deriv(f, 2), 2), 2) != 0:
+                continue
+            facs = poly_factor_small(f, 2)
+            assert all(mult == 1 for _, mult in facs)
+            mu_true = -1 if (len(facs) % 2) else 1
+            dZ = _disc_Z_exact(f)
+            assert dZ % 4 == 1
+            mu_swan = ((-1) ** deg) * ((-1) ** (((dZ - 1) // 4) % 2))
+            assert mu_swan == mu_true
+            swan_verified += 1
+    assert swan_verified == 62
+
+    #    (a') Algebraic check over F_4 = F_2[omega]/(omega^2 + omega + 1) that for f_w(T) = T^3 + w (w != 0),
+    #         the Berlekamp discriminant beta(f_w) = sum_{i<j} a_i a_j / (a_i + a_j)^2 is identically 1 (constant,
+    #         hence trivial geometric monodromy and zero Swan conductor at w = 0 despite Disc_T(f_w) = w^2).
+    #         Represent F_4 elements as 2-bit ints: 0, 1, 2 (omega), 3 (omega^2 = omega + 1).
+    f4_mul = [
+        [0, 0, 0, 0],
+        [0, 1, 2, 3],
+        [0, 2, 3, 1],
+        [0, 3, 1, 2],
+    ]
+    f4_inv = {1: 1, 2: 3, 3: 2}
+    roots_t3_plus_1 = [1, 2, 3]
+    beta_val = 0
+    for idx_i in range(3):
+        for idx_j in range(idx_i + 1, 3):
+            ai, aj = roots_t3_plus_1[idx_i], roots_t3_plus_1[idx_j]
+            s = ai ^ aj
+            denom = f4_mul[s][s]
+            beta_val ^= f4_mul[f4_mul[ai][aj]][f4_inv[denom]]
+    assert beta_val == 1
+    #    (a'') Positive wild-ramification example f_w(T) = T^2 + wT + w (w != 0):
+    #          roots satisfy a1 + a2 = w, a1*a2 = w => beta(f_w) = (a1*a2)/(a1+a2)^2 = w/w^2 = 1/w
+    #          (Artin-Schreier Swan conductor 1 at w = 0). Verify directly on F_4^* and root pair at w = 1.
+    for w_el in (1, 2, 3):
+        assert f4_mul[w_el][f4_inv[f4_mul[w_el][w_el]]] == f4_inv[w_el]
+    a1_q, a2_q = 2, 3  # roots of T^2 + T + 1 over F_4 (w = 1)
+    assert (a1_q ^ a2_q) == 1 and f4_mul[a1_q][a2_q] == 1
+    assert f4_mul[f4_mul[a1_q][a2_q]][f4_inv[f4_mul[a1_q ^ a2_q][a1_q ^ a2_q]]] == f4_inv[1]
+
+    #    (b) q = 2 Goldbach parity wall (d = 4, 5, 6): 28/28 with T(T+1)|N vs 0/84 otherwise
+    f2_good, f2_bad = 0, 0
+    for d in [4, 5, 6]:
+        p_dm1 = [list(c) + [1] for c in itertools.product(range(2), repeat=d - 1)
+                 if len(poly_factor_small(list(c) + [1], 2)) == 1 and poly_factor_small(list(c) + [1], 2)[0][1] == 1]
+        p_d = [list(c) + [1] for c in itertools.product(range(2), repeat=d)
+               if len(poly_factor_small(list(c) + [1], 2)) == 1 and poly_factor_small(list(c) + [1], 2)[0][1] == 1]
+        sums = {tuple(poly_add(p1, p2, 2)) for p1 in p_dm1 for p2 in p_d}
+        for c in itertools.product(range(2), repeat=d):
+            N_p = list(c) + [1]
+            div_t_t1 = (_eval_mod(N_p, 0, 2) == 0 and _eval_mod(N_p, 1, 2) == 0)
+            in_s = tuple(N_p) in sums
+            if div_t_t1:
+                assert in_s
+                f2_good += 1
+            else:
+                assert not in_s
+                f2_bad += 1
+    assert f2_good == 28 and f2_bad == 84
+
     return {
         "s3_wall_verified": True,
         "noncoprime_example_verified": True,
+        "kappa_rigidity_F5_verified": True,
+        "swan_F2_verified": swan_verified,
+        "f2_parity_wall": (f2_good, f2_bad),
         "mirsky_kfree_cases": kfree_summary,
     }
 
@@ -1357,9 +1692,9 @@ def verify_V9_s3_chowla_case_II():
 
 
 # ============================================================================
-# [V10] 60-Digit Decimal Check of Specified Thresholds, Unit-Width Brackets & alpha_0
+# [V10] 60-Digit Decimal Audit: Thresholds, Equal-eps Infima, 1D Global delta_B & delta_PP
 # ============================================================================
-def verify_V10_50digit_decimal_audit():
+def verify_V10_60digit_decimal_audit():
     getcontext().prec = 60
     e_true = sum(Decimal(1) / Decimal(math.factorial(k)) for k in range(55))
     e_hi = Decimal(27183) / Decimal(10000)
@@ -1390,12 +1725,26 @@ def verify_V10_50digit_decimal_audit():
     # Explicitly confirm the corrected bound: 6,044,485.267502... > .18 and < .27 < 6,044,486
     assert Decimal("6044485.26") < lam_tp < Decimal("6044485.27") < Decimal("6044486")
 
-    # 2. Theorem B bounds
-    q1_gb_true = Q1_dec(15, 17, e_true)
-    q1_gb_hi = Q1_dec(15, 17, e_hi)
-    lam_gb = lam4_dec(35, 4)
-    assert q1_gb_true < Decimal("61983896") and q1_gb_hi < Decimal("61984724") < Decimal("72919398")
-    assert Decimal("72919397.66") < lam_gb < Decimal("72919397.67") < Decimal("72919398")
+    # 2. Theorem B(i) Uniform Binary Goldbach (Hyperplane Excision, q >= 27,435,716)
+    q1_gb_true = Q1_dec(7, 8, e_true)
+    q1_gb_hi = Q1_dec(7, 8, e_hi)
+    u_gb = Decimal(3) / Decimal(77)
+    m1_gb_4 = (u_gb ** (-4)) * ((1 + 2 * u_gb) ** (Decimal(8624) / Decimal(179))) * ((1 + u_gb) ** (Decimal(2464) / Decimal(179)))
+    m2_gb_4 = (u_gb ** (-4)) * ((1 + 2 * u_gb) ** (Decimal(14384) / Decimal(283))) * ((1 + u_gb) ** (Decimal(2464) / Decimal(283)))
+    assert q1_gb_true < Decimal("27239017") and q1_gb_hi < Decimal("27239381") < Decimal("27435716")
+    assert Decimal("27289278.20") < m1_gb_4 < Decimal("27289278.21") < Decimal("27435716")
+    assert Decimal("27435715.78") < m2_gb_4 < Decimal("27435715.79") < Decimal("27435716")
+
+    # 2b. Theorem B(ii) Uniform Prime Pairs (omega(h)=o_q(n) + Hyperplane Excision, q >= 7,936,316)
+    q1_pp_true = Q1_dec(25, 29, e_true)
+    q1_pp_hi = Q1_dec(25, 29, e_hi)
+    qmu_pp_true = Qmu_dec(24882, 24971, e_true)
+    qmu_pp_hi = Qmu_dec(24882, 24971, e_hi)
+    u_pp = Decimal(27) / Decimal(500)
+    m2_pp_4 = (u_pp ** (-4)) * ((1 + 2 * u_pp) ** (Decimal(16) + Decimal(232000) / Decimal(10441))) * ((1 + u_pp) ** (Decimal(58000) / Decimal(10441)))
+    assert q1_pp_true < Decimal("7800662") and q1_pp_hi < Decimal("7800767") < Decimal("7936316")
+    assert qmu_pp_true < Decimal("2318417") and qmu_pp_hi < Decimal("2318448") < Decimal("7936316")
+    assert Decimal("7936315.28") < m2_pp_4 < Decimal("7936315.29") < Decimal("7936316")
 
     # 3. Theorem C bounds
     q1_sr_true = Q1_dec(13, 15, e_true)
@@ -1410,7 +1759,11 @@ def verify_V10_50digit_decimal_audit():
     assert Decimal("2755842.83") < lam_d1 < Decimal("2755842.84") < Decimal("2755843")
     assert Decimal("50387560.11") < lam_d2 < Decimal("50387560.12") < Decimal("50387561")
 
-    # 5. Unit-width two-sided continuous-infimum brackets (60-digit Decimal arithmetic) for Remark 5.2
+    # 5. Continuous-infimum brackets (60-digit Decimal arithmetic) for Table 1 & Remark rem:exact-binom
+    def Q1_pub_real(th):
+        inv = Decimal(1) / (Decimal(1) - th)
+        return (Decimal(4) ** inv) * ((inv - Decimal("0.5")) ** 2) * (e_true ** 2)
+
     def Q1_ex_dec(th):
         num = (Decimal(1) + th) ** (Decimal(1) + th)
         den = (Decimal(2) ** th) * (th ** (Decimal(2) * th)) * ((Decimal(1) - th) ** (Decimal(1) - th))
@@ -1419,7 +1772,13 @@ def verify_V10_50digit_decimal_audit():
     def lam4_real(rho):
         return ((Decimal(4) * rho - Decimal(2)) ** 4) * (((Decimal(2) * rho) / (Decimal(2) * rho - Decimal(1))) ** (Decimal(8) * rho))
 
-    def bisect_inc(fn, lo, hi, target, steps=180):
+    def he_min_base(rb, gr):
+        A = Decimal(4) * rb + Decimal(2) * gr - Decimal(2)
+        B = Decimal(4) * rb + gr - Decimal(3)
+        u = (-B + (B * B + Decimal(4) * A).sqrt()) / (Decimal(2) * A)
+        return (Decimal(1) / u) * ((Decimal(1) + Decimal(2) * u) ** (Decimal(2) * rb)) * ((Decimal(1) + u) ** gr)
+
+    def bisect_inc(fn, lo, hi, target, steps=100):
         for _ in range(steps):
             mid = (lo + hi) / Decimal(2)
             if fn(mid) <= target:
@@ -1428,49 +1787,414 @@ def verify_V10_50digit_decimal_audit():
                 hi = mid
         return lo, hi
 
-    # Theorem A continuous infimum bracket: strictly in (5,910,237, 5,910,238)
-    th_c_tp = Decimal("0.85977176834846")
-    rho_c_tp = Decimal("4.78697865652483")
-    be_c_tp = Decimal("1") - th_c_tp + Decimal("2") / (rho_c_tp - Decimal("2"))
-    th1_c_tp = be_c_tp / th_c_tp
-    assert Q1_ex_dec(th_c_tp) < Decimal("5910238")
-    assert lam4_real(rho_c_tp) < Decimal("5910238")
-    assert (e_true ** 2) * (((Decimal(1) + th1_c_tp) / (Decimal(1) - th1_c_tp)) ** 2) < Decimal("5910238")
-    # Lower bound at Q_lo = 5,910,237: use upper endpoints (th_hi, rho_hi) so beta_min is strictly underestimated
-    _, th_tp_hi = bisect_inc(Q1_ex_dec, Decimal("0.80"), Decimal("0.90"), Decimal("5910237"))
-    _, rho_tp_hi = bisect_inc(lam4_real, Decimal("4"), Decimal("6"), Decimal("5910237"))
-    be_tp_lb = Decimal("1") - th_tp_hi + Decimal("2") / (rho_tp_hi - Decimal("2"))
-    th1_tp_lb = be_tp_lb / th_tp_hi
-    assert (e_true ** 2) * (((Decimal(1) + th1_tp_lb) / (Decimal(1) - th1_tp_lb)) ** 2) > Decimal("5910237")
+    # Theorem A continuous infimum brackets (both eps -> 0+ and fixed eps = 1/1000 under Q1_pub & Q1_ex):
+    #   eps -> 0+: Q1_pub in (5,944,233, 5,944,234); Q1_ex in (5,910,237, 5,910,238)
+    #   eps = 1e-3: Q1_pub in (5,963,090, 5,963,091); Q1_ex in (5,928,954, 5,928,955)
+    def check_tp_bracket(Q1_fn, eps_dec, q_lo_str, q_hi_str):
+        th_lo, _ = bisect_inc(Q1_fn, Decimal("0.80"), Decimal("0.90"), Decimal(q_hi_str))
+        rho_lo, _ = bisect_inc(lam4_real, Decimal("4"), Decimal("6"), Decimal(q_hi_str))
+        be_hi = Decimal(1) - th_lo + Decimal(2) / (rho_lo - Decimal(2))
+        th1_hi = be_hi / (th_lo - eps_dec)
+        assert (e_true ** 2) * (((Decimal(1) + th1_hi) / (Decimal(1) - th1_hi)) ** 2) < Decimal(q_hi_str)
+        _, th_ub = bisect_inc(Q1_fn, Decimal("0.80"), Decimal("0.90"), Decimal(q_lo_str))
+        _, rho_ub = bisect_inc(lam4_real, Decimal("4"), Decimal("6"), Decimal(q_lo_str))
+        be_lb = Decimal(1) - th_ub + Decimal(2) / (rho_ub - Decimal(2))
+        th1_lb = be_lb / (th_ub - eps_dec)
+        assert (e_true ** 2) * (((Decimal(1) + th1_lb) / (Decimal(1) - th1_lb)) ** 2) > Decimal(q_lo_str)
 
-    # Theorem B continuous infimum bracket: strictly in (70,566,799, 70,566,800)
-    th_c_gb = Decimal("0.88396145242445")
-    rho_c_gb = Decimal("8.68061581104529")
-    be_c_gb_min = Decimal("1") - th_c_gb + Decimal("3") / (rho_c_gb - Decimal("2"))
-    be_c_gb_max = ((rho_c_gb - Decimal("2")) * th_c_gb - Decimal("1")) / rho_c_gb
-    assert be_c_gb_min <= be_c_gb_max
-    assert Q1_ex_dec(th_c_gb) < Decimal("70566800") and lam4_real(rho_c_gb) < Decimal("70566800")
-    _, th_gb_hi = bisect_inc(Q1_ex_dec, Decimal("0.85"), Decimal("0.92"), Decimal("70566799"))
-    _, rho_gb_hi = bisect_inc(lam4_real, Decimal("8"), Decimal("10"), Decimal("70566799"))
-    assert (Decimal("1") - th_gb_hi + Decimal("3") / (rho_gb_hi - Decimal("2"))) > (((rho_gb_hi - Decimal("2")) * th_gb_hi - Decimal("1")) / rho_gb_hi)
+    check_tp_bracket(Q1_pub_real, Decimal("0"), "5944233", "5944234")
+    check_tp_bracket(Q1_ex_dec, Decimal("0"), "5910237", "5910238")
+    check_tp_bracket(Q1_pub_real, Decimal("0.001"), "5963090", "5963091")
+    check_tp_bracket(Q1_ex_dec, Decimal("0.001"), "5928954", "5928955")
 
-    # Theorem C continuous infimum bracket: strictly in (18,543,323, 18,543,324)
-    th_c_sr = Decimal("0.87196088685645")
-    rho_c_sr = Decimal("6.28693660538347")
-    be_c_sr_min = Decimal("1") - th_c_sr + Decimal("2") / (rho_c_sr - Decimal("2"))
-    be_c_sr_max = ((rho_c_sr - Decimal("2")) * th_c_sr) / rho_c_sr
-    assert be_c_sr_min <= be_c_sr_max
-    assert Q1_ex_dec(th_c_sr) < Decimal("18543324") and lam4_real(rho_c_sr) < Decimal("18543324")
-    _, th_sr_hi = bisect_inc(Q1_ex_dec, Decimal("0.82"), Decimal("0.90"), Decimal("18543323"))
-    _, rho_sr_hi = bisect_inc(lam4_real, Decimal("5"), Decimal("7"), Decimal("18543323"))
-    assert (Decimal("1") - th_sr_hi + Decimal("2") / (rho_sr_hi - Decimal("2"))) > (((rho_sr_hi - Decimal("2")) * th_sr_hi) / rho_sr_hi)
+    # Theorem B(i) Hyperplane-Excision continuous infima: Q1_pub in (27,380,115, 27,380,116); Q1_ex in (27,257,239, 27,257,240)
+    def check_he_gb_bracket(Q1_fn, q_lo_str, q_hi_str):
+        th_hi_cand, _ = bisect_inc(Q1_fn, Decimal("0.85"), Decimal("0.90"), Decimal(q_hi_str))
+        # Bisect beta balancing M1 and M2
+        blo, bhi = Decimal(1) - th_hi_cand + Decimal("1e-9"), th_hi_cand - Decimal("1e-9")
+        for _ in range(80):
+            bm = (blo + bhi) / Decimal(2)
+            if he_min_base(Decimal(2) * th_hi_cand / (th_hi_cand - bm), Decimal(1) / (th_hi_cand - bm)) < he_min_base(Decimal(2) + Decimal(2) / (th_hi_cand + bm - Decimal(1)), Decimal(1) / (th_hi_cand + bm - Decimal(1))):
+                blo = bm
+            else:
+                bhi = bm
+        bm = (blo + bhi) / Decimal(2)
+        assert max(he_min_base(Decimal(2) * th_hi_cand / (th_hi_cand - bm), Decimal(1) / (th_hi_cand - bm)), he_min_base(Decimal(2) + Decimal(2) / (th_hi_cand + bm - Decimal(1)), Decimal(1) / (th_hi_cand + bm - Decimal(1)))) ** 4 < Decimal(q_hi_str)
+        _, th_lo_ub = bisect_inc(Q1_fn, Decimal("0.85"), Decimal("0.90"), Decimal(q_lo_str))
+        blo, bhi = Decimal(1) - th_lo_ub + Decimal("1e-9"), th_lo_ub - Decimal("1e-9")
+        for _ in range(80):
+            bm = (blo + bhi) / Decimal(2)
+            if he_min_base(Decimal(2) * th_lo_ub / (th_lo_ub - bm), Decimal(1) / (th_lo_ub - bm)) < he_min_base(Decimal(2) + Decimal(2) / (th_lo_ub + bm - Decimal(1)), Decimal(1) / (th_lo_ub + bm - Decimal(1))):
+                blo = bm
+            else:
+                bhi = bm
+        bm = (blo + bhi) / Decimal(2)
+        assert min(he_min_base(Decimal(2) * th_lo_ub / (th_lo_ub - bm), Decimal(1) / (th_lo_ub - bm)), he_min_base(Decimal(2) + Decimal(2) / (th_lo_ub + bm - Decimal(1)), Decimal(1) / (th_lo_ub + bm - Decimal(1)))) ** 4 > Decimal(q_lo_str)
+
+    check_he_gb_bracket(Q1_pub_real, "27380115", "27380116")
+    check_he_gb_bracket(Q1_ex_dec, "27257239", "27257240")
+
+    # Theorem B(ii) Hyperplane-Excision continuous infima (ALL 4 equal-eps & fixed-eps ceilings):
+    #   eps -> 0+:  Q1_pub in (7,863,766, 7,863,767); Q1_ex in (7,820,347, 7,820,348)
+    #   eps = 1e-3: Q1_pub in (7,889,513, 7,889,514); Q1_ex in (7,845,914, 7,845,915)
+    def check_he_pp_bracket(Q1_fn, eps_dec, q_lo_str, q_hi_str):
+        th_c, _ = bisect_inc(Q1_fn, Decimal("0.83"), Decimal("0.88"), Decimal(q_hi_str))
+        # Maximize beta <= (th - eps)*(sqrt(Q/e^2)-1)/(sqrt(Q/e^2)+1)
+        r_hi = (Decimal(q_hi_str)).sqrt() / e_true
+        be_max = (th_c - eps_dec) * (r_hi - Decimal(1)) / (r_hi + Decimal(1))
+        assert he_min_base(Decimal(2) + Decimal(2) / (th_c + be_max - Decimal(1)), Decimal(1) / (th_c + be_max - Decimal(1))) ** 4 < Decimal(q_hi_str)
+        _, th_ub = bisect_inc(Q1_fn, Decimal("0.83"), Decimal("0.88"), Decimal(q_lo_str))
+        r_lo = (Decimal(q_lo_str)).sqrt() / e_true
+        be_ub = (th_ub - eps_dec) * (r_lo - Decimal(1)) / (r_lo + Decimal(1))
+        assert he_min_base(Decimal(2) + Decimal(2) / (th_ub + be_ub - Decimal(1)), Decimal(1) / (th_ub + be_ub - Decimal(1))) ** 4 > Decimal(q_lo_str)
+
+    check_he_pp_bracket(Q1_pub_real, Decimal("0"), "7863766", "7863767")
+    check_he_pp_bracket(Q1_ex_dec, Decimal("0"), "7820347", "7820348")
+    check_he_pp_bracket(Q1_pub_real, Decimal("0.001"), "7889513", "7889514")
+    check_he_pp_bracket(Q1_ex_dec, Decimal("0.001"), "7845914", "7845915")
+
+    # Theorem C continuous infima: Q1_ex in (18,543,323, 18,543,324); Q1_pub in (18,631,199, 18,631,200)
+    for Q1_fn, q_lo_s, q_hi_s in [(Q1_ex_dec, "18543323", "18543324"), (Q1_pub_real, "18631199", "18631200")]:
+        th_c, _ = bisect_inc(Q1_fn, Decimal("0.82"), Decimal("0.90"), Decimal(q_hi_s))
+        rho_c, _ = bisect_inc(lam4_real, Decimal("5"), Decimal("7"), Decimal(q_hi_s))
+        assert (Decimal(1) - th_c + Decimal(2) / (rho_c - Decimal(2))) <= ((rho_c - Decimal(2)) * th_c / rho_c)
+        _, th_ub = bisect_inc(Q1_fn, Decimal("0.82"), Decimal("0.90"), Decimal(q_lo_s))
+        _, rho_ub = bisect_inc(lam4_real, Decimal("5"), Decimal("7"), Decimal(q_lo_s))
+        assert (Decimal(1) - th_ub + Decimal(2) / (rho_ub - Decimal(2))) > ((rho_ub - Decimal(2)) * th_ub / rho_ub)
+
+    # 5b. Exact Fraction Directed Rational-Interval 1D Global Certificates for Corollary 1.4 & Single-P^b:
+    #     - Uses ONLY outward-rounded fractions.Fraction intervals (zero unbracketed Decimal):
+    #         * sqrt via math.isqrt integer bracket (lo^2 <= x <= hi^2)
+    #         * ln via binary range reduction to [3/4, 3/2] + 2*atanh(y) with explicit geometric tail bound
+    #     - Certifies:
+    #         1. Goldbach 1/24 crossover:
+    #              * p_ce = 192,301,000,000,007 (trial-division prime + global infeasibility < 1/24)
+    #              * q = 1.923020e14 (global infeasibility < 1/24)
+    #              * q = 1.923021e14 (explicit rational witness strictly > 1/24)
+    #              * q = 1.924e14 (fixed split (0.84866201, 0.51539237, 45/968, 26/801) > 1/24 + 5.28e-7)
+    #              * q = 10^200 (fixed split (0.83419508, 0.50064818, 7/148, 30/989) > 0.0804)
+    #         2. Single-P^b separate-ratio 1/24 crossover:
+    #              * q = 1.075993e15 (true 1D global infeasibility via theta_+ with f1(theta_+) < 1/24)
+    #              * q = 1.0760e15 (explicit rational witness strictly > 1/24)
+    #         3. Single-P^b shared-ratio 1/24 crossover:
+    #              * q = 2.809494e15 (true 1D global infeasibility via theta_+ + directed interval cover of all beta)
+    #              * q = 2.8095e15 (explicit rational witness strictly > 1/24)
+    _RIV_SCALE = 10 ** 36
+
+    def _floor_f(x: Fraction) -> Fraction:
+        return Fraction((x.numerator * _RIV_SCALE) // x.denominator, _RIV_SCALE)
+
+    def _ceil_f(x: Fraction) -> Fraction:
+        return Fraction(-((-x.numerator * _RIV_SCALE) // x.denominator), _RIV_SCALE)
+
+    class _RInterval:
+        __slots__ = ("lo", "hi")
+
+        def __init__(self, lo: Fraction, hi: Fraction = None, round_out: bool = False):
+            if hi is None:
+                hi = lo
+            if not isinstance(lo, Fraction):
+                lo = Fraction(lo)
+            if not isinstance(hi, Fraction):
+                hi = Fraction(hi)
+            assert lo <= hi, f"Invalid rational interval: {lo} > {hi}"
+            if round_out:
+                lo = _floor_f(lo)
+                hi = _ceil_f(hi)
+            self.lo = lo
+            self.hi = hi
+
+        def __add__(self, other):
+            o = other if isinstance(other, _RInterval) else _RInterval(other)
+            return _RInterval(self.lo + o.lo, self.hi + o.hi, round_out=True)
+
+        def __sub__(self, other):
+            o = other if isinstance(other, _RInterval) else _RInterval(other)
+            return _RInterval(self.lo - o.hi, self.hi - o.lo, round_out=True)
+
+        def __neg__(self):
+            return _RInterval(-self.hi, -self.lo, round_out=False)
+
+        def __mul__(self, other):
+            o = other if isinstance(other, _RInterval) else _RInterval(other)
+            prods = (self.lo * o.lo, self.lo * o.hi, self.hi * o.lo, self.hi * o.hi)
+            return _RInterval(min(prods), max(prods), round_out=True)
+
+        def __truediv__(self, other):
+            o = other if isinstance(other, _RInterval) else _RInterval(other)
+            assert o.lo > 0 or o.hi < 0, f"Interval division straddles zero: [{o.lo}, {o.hi}]"
+            inv = _RInterval(Fraction(1, 1) / o.hi, Fraction(1, 1) / o.lo, round_out=True)
+            return self.__mul__(inv)
+
+    def _riv_sqrt_frac(x: Fraction) -> _RInterval:
+        assert x >= 0
+        if x == 0:
+            return _RInterval(Fraction(0), Fraction(0))
+        s2 = _RIV_SCALE * _RIV_SCALE
+        n_lo = (x.numerator * s2) // x.denominator
+        r_lo = math.isqrt(n_lo)
+        lo = Fraction(r_lo, _RIV_SCALE)
+        n_hi = (x.numerator * s2 + x.denominator - 1) // x.denominator
+        r_hi = math.isqrt(n_hi)
+        if r_hi * r_hi < n_hi:
+            r_hi += 1
+        hi = Fraction(r_hi, _RIV_SCALE)
+        assert lo * lo <= x <= hi * hi
+        return _RInterval(lo, hi)
+
+    def _riv_atanh_pos(y: Fraction, terms: int = 35) -> _RInterval:
+        assert Fraction(0) <= y <= Fraction(1, 4)
+        if y == 0:
+            return _RInterval(Fraction(0), Fraction(0))
+        y2 = y * y
+        lo = Fraction(0)
+        hi = Fraction(0)
+        p_lo = y
+        p_hi = y
+        for n_idx in range(terms):
+            denom = 2 * n_idx + 1
+            lo += _floor_f(Fraction(2) * p_lo / denom)
+            hi += _ceil_f(Fraction(2) * p_hi / denom)
+            p_lo = _floor_f(p_lo * y2)
+            p_hi = _ceil_f(p_hi * y2)
+        rem_hi = _ceil_f(Fraction(2) * p_hi / ((2 * terms + 1) * (Fraction(1) - y2)))
+        return _RInterval(lo, hi + rem_hi)
+
+    _LN2_IV = _riv_atanh_pos(Fraction(1, 5), 35) + _riv_atanh_pos(Fraction(1, 7), 35)
+
+    def _riv_ln_frac(x: Fraction) -> _RInterval:
+        assert x > 0
+        k = x.numerator.bit_length() - x.denominator.bit_length()
+        m = (x / Fraction(1 << k, 1)) if k >= 0 else (x * Fraction(1 << (-k), 1))
+        while m > Fraction(3, 2):
+            m /= 2
+            k += 1
+        while m < Fraction(3, 4):
+            m *= 2
+            k -= 1
+        if m == 1:
+            ln_m = _RInterval(Fraction(0), Fraction(0))
+        elif m > 1:
+            ln_m = _riv_atanh_pos((m - 1) / (m + 1), 35)
+        else:
+            m_inv = Fraction(1) / m
+            ln_m = -_riv_atanh_pos((m_inv - 1) / (m_inv + 1), 35)
+        return _RInterval(Fraction(k)) * _LN2_IV + ln_m
+
+    def _riv_ln(iv: _RInterval) -> _RInterval:
+        assert iv.lo > 0
+        return _RInterval(_riv_ln_frac(iv.lo).lo, _riv_ln_frac(iv.hi).hi)
+
+    def _riv_f1(ln_q: _RInterval, th: Fraction) -> _RInterval:
+        one_m_th = Fraction(1) - th
+        inv = Fraction(1) / one_m_th
+        ln_q1 = (
+            _RInterval(inv) * (_RInterval(Fraction(2)) * _LN2_IV)
+            + _RInterval(Fraction(2)) * _riv_ln_frac((Fraction(1) + th) / (Fraction(2) * one_m_th))
+            + _RInterval(Fraction(2))
+        )
+        return _RInterval(one_m_th) * (_RInterval(Fraction(1, 2)) - ln_q1 / (_RInterval(Fraction(2)) * ln_q))
+
+    def _riv_he_F1(ln_q: _RInterval, th: Fraction, be: Fraction, u1: _RInterval) -> _RInterval:
+        return _RInterval(th - be) * (_RInterval(Fraction(1, 4)) + _riv_ln(u1) / ln_q) - (
+            _RInterval(Fraction(4) * th) * _riv_ln(_RInterval(Fraction(1)) + _RInterval(Fraction(2)) * u1)
+            + _riv_ln(_RInterval(Fraction(1)) + u1)
+        ) / ln_q
+
+    def _riv_he_F2(ln_q: _RInterval, th: Fraction, be: Fraction, u2: _RInterval) -> _RInterval:
+        ln_1p2u = _riv_ln(_RInterval(Fraction(1)) + _RInterval(Fraction(2)) * u2)
+        ln_1pu = _riv_ln(_RInterval(Fraction(1)) + u2)
+        return _RInterval(th + be - Fraction(1)) * (
+            _RInterval(Fraction(1, 4)) + (_riv_ln(u2) - _RInterval(Fraction(4)) * ln_1p2u) / ln_q
+        ) - (_RInterval(Fraction(4)) * ln_1p2u + ln_1pu) / ln_q
+
+    def _riv_he_opt_u(A: Fraction, B: Fraction) -> _RInterval:
+        c2 = Fraction(2) * A + Fraction(2) * B - Fraction(2)
+        c1 = Fraction(2) * A + B - Fraction(3)
+        return (_riv_sqrt_frac(c1 * c1 + Fraction(4) * c2) - _RInterval(c1)) / _RInterval(Fraction(2) * c2)
+
+    def _riv_he_g1_opt(ln_q: _RInterval, th: Fraction, be: Fraction) -> _RInterval:
+        return _riv_he_F1(ln_q, th, be, _riv_he_opt_u(Fraction(4) * th / (th - be), Fraction(1) / (th - be)))
+
+    def _riv_he_g2_opt(ln_q: _RInterval, th: Fraction, be: Fraction) -> _RInterval:
+        return _riv_he_F2(
+            ln_q, th, be, _riv_he_opt_u(Fraction(4) + Fraction(4) / (th + be - Fraction(1)), Fraction(1) / (th + be - Fraction(1)))
+        )
+
+    def _riv_ln_lambda(rv: Fraction) -> _RInterval:
+        assert rv > Fraction(3, 4)
+        return _riv_ln_frac(Fraction(4) * rv - Fraction(2)) + _RInterval(Fraction(2) * rv) * _riv_ln_frac(
+            (Fraction(2) * rv) / (Fraction(2) * rv - Fraction(1))
+        )
+
+    def _riv_spb_sep_g1(ln_q: _RInterval, th: Fraction, be: Fraction) -> _RInterval:
+        r1 = (Fraction(2) * th + Fraction(1)) / (th - be)
+        return _RInterval(th - be) * (_RInterval(Fraction(1, 4)) - _riv_ln_lambda(r1) / ln_q)
+
+    def _riv_spb_sep_g2(ln_q: _RInterval, th: Fraction, be: Fraction) -> _RInterval:
+        r2 = Fraction(2) + Fraction(3) / (th + be - Fraction(1))
+        return _RInterval(th + be - Fraction(1)) * (_RInterval(Fraction(1, 4)) - _riv_ln_lambda(r2) / ln_q)
+
+    def _riv_spb_shared_box_ub(ln_q: _RInterval, th: Fraction, b_lo: Fraction, b_hi: Fraction) -> Fraction:
+        # On [b_lo, b_hi] subset (1 - th, th): r1(b) >= r1(b_lo), r2(b) >= r2(b_hi)
+        # => max(r1, r2) >= max(r1(b_lo), r2(b_hi)) = rm_lo.
+        # Since Lambda(r) is strictly increasing, r(beta) <= rate_hi := (1/4 - ln(Lambda(rm_lo))/ln(q)).hi.
+        # Meanwhile 0 < min(th - beta, th + beta - 1) <= min(th - b_lo, th + b_hi - 1).
+        # Since r(beta) <= rate_hi <= 0 and the prefactor min(th - beta, th + beta - 1) > 0, the product is <= 0 = Fraction(0).
+        assert Fraction(1) - th < b_lo <= b_hi < th, f"Invalid beta box [{b_lo}, {b_hi}] for theta={th}"
+        r1_lo = (Fraction(2) * th + Fraction(1)) / (th - b_lo)
+        r2_lo = Fraction(2) + Fraction(3) / (th + b_hi - Fraction(1))
+        rm_lo = max(r1_lo, r2_lo)
+        rate_hi = (_RInterval(Fraction(1, 4)) - _riv_ln_lambda(rm_lo) / ln_q).hi
+        if rate_hi <= 0:
+            return Fraction(0)
+        return _ceil_f(min(th - b_lo, th + b_hi - Fraction(1)) * rate_hi)
+
+    target_1_24_f = Fraction(1, 24)
+
+    # Verify primality of counterexample prime p_ce = 192,301,000,000,007 > 1.923e14 by trial division up to sqrt(p_ce)
+    p_ce = 192_301_000_000_007
+    assert p_ce > 192_300_000_000_000
+    r_ce = math.isqrt(p_ce)
+    assert p_ce % 2 != 0 and p_ce % 3 != 0
+    assert all(p_ce % d != 0 and p_ce % (d + 2) != 0 for d in range(5, r_ce + 1, 6))
+
+    # 1. Goldbach 1/24 crossover (strict directed rational-interval bounds):
+    #    (a) p_ce = 192,301,000,000,007: strict 1D global infeasibility (< 1/24)
+    ln_pce = _riv_ln_frac(Fraction(p_ce))
+    th_pce = Fraction(8486620180, 10 ** 10)
+    be_pce = Fraction(5153923710, 10 ** 10)
+    assert _riv_f1(ln_pce, th_pce).hi < target_1_24_f
+    assert _riv_he_g1_opt(ln_pce, th_pce, be_pce).hi < target_1_24_f
+    assert _riv_he_g2_opt(ln_pce, th_pce, be_pce).hi < target_1_24_f
+
+    #    (b) q = 1.923020e14: strict 1D global infeasibility (< 1/24), plus delta_B^opt(q_-) > 1/48 for compact continuity
+    ln_q_lo = _riv_ln_frac(Fraction(1923020 * 10 ** 8))
+    th_q_lo = Fraction(16973240279, 20_000_000_000)
+    be_q_lo = Fraction(25769618337, 50_000_000_000)
+    assert _riv_f1(ln_q_lo, th_q_lo).hi < target_1_24_f
+    assert _riv_he_g1_opt(ln_q_lo, th_q_lo, be_q_lo).hi < target_1_24_f
+    assert _riv_he_g2_opt(ln_q_lo, th_q_lo, be_q_lo).hi < target_1_24_f
+    target_1_48_f = Fraction(1, 48)
+    assert _riv_f1(ln_q_lo, Fraction(84866201, 10 ** 8)).lo > target_1_48_f
+    assert _riv_he_F1(ln_q_lo, Fraction(84866201, 10 ** 8), Fraction(51539237, 10 ** 8), _RInterval(Fraction(45, 968))).lo > target_1_48_f
+    assert _riv_he_F2(ln_q_lo, Fraction(84866201, 10 ** 8), Fraction(51539237, 10 ** 8), _RInterval(Fraction(26, 801))).lo > target_1_48_f
+
+    #    (c) q = 1.923021e14: explicit rational feasible witness strictly > 1/24
+    ln_q_hi = _riv_ln_frac(Fraction(1923021 * 10 ** 8))
+    th_q_hi = Fraction(16973240299, 20_000_000_000)
+    be_q_hi = Fraction(12884809159, 25_000_000_000)
+    u1_q_hi = _RInterval(Fraction(232496729, 5_000_000_000))
+    u2_q_hi = _RInterval(Fraction(20286979, 625_000_000))
+    assert _riv_f1(ln_q_hi, th_q_hi).lo > target_1_24_f
+    assert _riv_he_F1(ln_q_hi, th_q_hi, be_q_hi, u1_q_hi).lo > target_1_24_f
+    assert _riv_he_F2(ln_q_hi, th_q_hi, be_q_hi, u2_q_hi).lo > target_1_24_f
+
+    #    (d) q = 1.924e14: fixed explicit split (0.84866201, 0.51539237, 45/968, 26/801) strictly > 1/24 + 5.28e-7
+    ln_1924 = _riv_ln_frac(Fraction(1924 * 10 ** 11))
+    th_1924 = Fraction(84866201, 10 ** 8)
+    be_1924 = Fraction(51539237, 10 ** 8)
+    f1_1924 = _riv_f1(ln_1924, th_1924)
+    g1_1924 = _riv_he_F1(ln_1924, th_1924, be_1924, _RInterval(Fraction(45, 968)))
+    g2_1924 = _riv_he_F2(ln_1924, th_1924, be_1924, _RInterval(Fraction(26, 801)))
+    margin_1924_lo = min(f1_1924.lo, g1_1924.lo, g2_1924.lo) - target_1_24_f
+    assert margin_1924_lo > Fraction(528, 10 ** 9)
+
+    #    (e) q_0 = 10^200: fixed explicit split (0.83419508, 0.50064818, 7/148, 30/989) strictly > 0.0804
+    ln_1e200 = _riv_ln_frac(Fraction(10 ** 200))
+    th_200 = Fraction(83419508, 10 ** 8)
+    be_200 = Fraction(50064818, 10 ** 8)
+    d_200_lo = min(
+        _riv_f1(ln_1e200, th_200).lo,
+        _riv_he_F1(ln_1e200, th_200, be_200, _RInterval(Fraction(7, 148))).lo,
+        _riv_he_F2(ln_1e200, th_200, be_200, _RInterval(Fraction(30, 989))).lo,
+    )
+    assert d_200_lo > Fraction(804, 10000)
+    delta_at_1e200 = Decimal(d_200_lo.numerator) / Decimal(d_200_lo.denominator)
+
+    # 2. Single-P^b separate-ratio 1/24 crossover (1.075993e15 infeasible vs 1.0760e15 feasible):
+    ln_spb_sep_lo = _riv_ln_frac(Fraction(1075993 * 10 ** 9))
+    th_spb_sep_lo = Fraction(8524239609, 10 ** 10)
+    be_spb_sep_lo = Fraction(1278359529, 2_500_000_000)
+    assert _riv_f1(ln_spb_sep_lo, th_spb_sep_lo).hi < target_1_24_f
+    assert _riv_spb_sep_g1(ln_spb_sep_lo, th_spb_sep_lo, be_spb_sep_lo).hi < target_1_24_f
+    assert _riv_spb_sep_g2(ln_spb_sep_lo, th_spb_sep_lo, be_spb_sep_lo).hi < target_1_24_f
+
+    ln_spb_sep_hi = _riv_ln_frac(Fraction(10760 * 10 ** 11))
+    th_spb_sep_hi = Fraction(8524239741, 10 ** 10)
+    be_spb_sep_hi = Fraction(2556719041, 5_000_000_000)
+    assert _riv_f1(ln_spb_sep_hi, th_spb_sep_hi).lo > target_1_24_f
+    assert _riv_spb_sep_g1(ln_spb_sep_hi, th_spb_sep_hi, be_spb_sep_hi).lo > target_1_24_f
+    assert _riv_spb_sep_g2(ln_spb_sep_hi, th_spb_sep_hi, be_spb_sep_hi).lo > target_1_24_f
+
+    # 3. Single-P^b shared-ratio 1/24 crossover (2.809494e15 infeasible vs 2.8095e15 feasible):
+    #    Unit test of non-positive branch soundness for _riv_spb_shared_box_ub:
+    #    At q=3, theta=7/8, beta=1/2, the true shared-ratio value is ~ -1.498071 < 0;
+    #    clamping non-positive rates to >= 0 guarantees a valid upper bound (> -1.498071).
+    spb_neg_ub = _riv_spb_shared_box_ub(_riv_ln_frac(Fraction(3)), Fraction(7, 8), Fraction(1, 2), Fraction(1, 2))
+    assert spb_neg_ub >= Fraction(0), f"_riv_spb_shared_box_ub returned invalid non-positive bound {spb_neg_ub}"
+    assert spb_neg_ub > Fraction(-1498071, 1_000_000)
+
+    ln_spb_sh_lo = _riv_ln_frac(Fraction(2809494 * 10 ** 9))
+    th_spb_sh_lo = Fraction(1067935269, 1_250_000_000)
+    assert _riv_f1(ln_spb_sh_lo, th_spb_sh_lo).hi < target_1_24_f
+    # Monotone outer tails (beta <= 0.45 bounded by separate Grid 2; beta >= 0.58 bounded by separate Grid 1)
+    # + adaptive directed rational-interval branch-and-bound cover of ALL beta in [0.45, 0.58]:
+    b_left, b_right = Fraction(45, 100), Fraction(58, 100)
+    assert _riv_spb_sep_g2(ln_spb_sh_lo, th_spb_sh_lo, b_left).hi < target_1_24_f
+    assert _riv_spb_sep_g1(ln_spb_sh_lo, th_spb_sh_lo, b_right).hi < target_1_24_f
+    box_stack = [(b_left, b_right)]
+    spb_shared_boxes = 0
+    while box_stack:
+        b_a, b_b = box_stack.pop()
+        spb_shared_boxes += 1
+        if _riv_spb_shared_box_ub(ln_spb_sh_lo, th_spb_sh_lo, b_a, b_b) < target_1_24_f:
+            continue
+        assert b_b - b_a > Fraction(1, 10 ** 12), f"Shared-ratio box certification failed on [{b_a}, {b_b}]"
+        b_mid = (b_a + b_b) / 2
+        box_stack.append((b_a, b_mid))
+        box_stack.append((b_mid, b_b))
+    assert spb_shared_boxes == 59, f"Expected 59 shared-ratio certification boxes, got {spb_shared_boxes}"
+
+    ln_spb_sh_hi = _riv_ln_frac(Fraction(28095 * 10 ** 11))
+    th_spb_sh_hi = Fraction(8543482191, 10 ** 10)
+    be_spb_sh_hi = Fraction(1, 2)
+    r1_sh_hi = (Fraction(2) * th_spb_sh_hi + Fraction(1)) / (th_spb_sh_hi - be_spb_sh_hi)
+    r2_sh_hi = Fraction(2) + Fraction(3) / (th_spb_sh_hi + be_spb_sh_hi - Fraction(1))
+    rm_sh_hi = max(r1_sh_hi, r2_sh_hi)
+    v_sh_hi = _RInterval(min(th_spb_sh_hi - be_spb_sh_hi, th_spb_sh_hi + be_spb_sh_hi - Fraction(1))) * (
+        _RInterval(Fraction(1, 4)) - _riv_ln_lambda(rm_sh_hi) / ln_spb_sh_hi
+    )
+    assert _riv_f1(ln_spb_sh_hi, th_spb_sh_hi).lo > target_1_24_f
+    assert v_sh_hi.lo > target_1_24_f
+
+    # Finite numerical illustrations (q = 10^200, 10^1000) of the analytic theorem lim_{q->inf} delta_PP^opt(q) = 1/10
+    # proved in Section 5 of paper/main.tex (these finite evaluations illustrate convergence, not a proof of the limit).
+    def delta_PP_raw_dec(q_d, th_d, be_d, u0_d, eps_d):
+        assert Decimal(0) < eps_d < th_d - be_d
+        lnq = q_d.ln()
+        th1 = be_d / (th_d - eps_d)
+        assert Decimal(0) < th1 < Decimal(1)
+        s1 = (Decimal(1) - th_d) * (Decimal("0.5") - Q1_pub_real(th_d).ln() / (Decimal(2) * lnq))
+        qmu = (e_true ** 2) * (((Decimal(1) + th1) / (Decimal(1) - th1)) ** 2)
+        s2_I = (th_d - be_d) * (Decimal("0.5") - qmu.ln() / (Decimal(2) * lnq))
+        s2_II = eps_d / Decimal(2)
+        s2_III = (th_d - be_d) / Decimal(2)
+        M2 = (Decimal(1) / u0_d) * ((Decimal(1) + Decimal(2) * u0_d) ** (Decimal(4) + Decimal(4) / (th_d + be_d - Decimal(1)))) * ((Decimal(1) + u0_d) ** (Decimal(1) / (th_d + be_d - Decimal(1))))
+        s3 = (th_d + be_d - Decimal(1)) * (Decimal("0.25") - M2.ln() / lnq)
+        return min(s1, s2_I, s2_II, s2_III, s3)
+
+    dpp_1e200 = delta_PP_raw_dec(Decimal("1e200"), Decimal("0.8"), Decimal("0.6"), Decimal("0.05"), Decimal("0.19"))
+    dpp_1e1000 = delta_PP_raw_dec(Decimal("1e1000"), Decimal("0.8"), Decimal("0.6"), Decimal("0.05"), Decimal("0.199"))
+    assert Decimal("0.092") < dpp_1e200 < Decimal("0.1")
+    assert Decimal("0.099") < dpp_1e1000 < Decimal("0.1")
 
     # 6. Explicit eps = 1/20 singular-series truncation bound (q-1)^8 > q^5 for all q >= 3
     assert Fraction(2, 3) ** 5 * 8 == Fraction(256, 243) > 1
     for q_test in [3, 5, 7, 9, 11, 101]:
         assert (q_test - 1) ** 8 > q_test ** 5
 
-    # 7. Quantitative small-radical slopes alpha_0^{TP}(q) > 0 and alpha_0^{SR}(q) > 0
+    # 7. Quantitative small-radical slopes alpha_0^{TP}(q) > 0 and boosted alpha_0^{SR}(q) > 0
     q_tp = Decimal("6044486")
     ln_q_tp = q_tp.ln()
     delta1_tp = Decimal("0.5") - (e_true * Decimal(107737) / Decimal(137)).ln() / ln_q_tp
@@ -1487,15 +2211,264 @@ def verify_V10_50digit_decimal_audit():
     q_sr = Decimal("21304655")
     ln_q_sr = q_sr.ln()
     delta2_sr = Decimal("0.25") - lam_sr.ln() / (Decimal(4) * ln_q_sr)
-    alpha0_sr = delta2_sr / (Decimal(15) * (Decimal(13) / Decimal(12)).ln() / ln_q_sr)
-    assert delta2_sr > 0 and alpha0_sr > 0
+    alpha0_sr_old = delta2_sr / (Decimal(15) * (Decimal(13) / Decimal(12)).ln() / ln_q_sr)
+    alpha0_sr = (Decimal(2) * delta2_sr) / (Decimal(15) * (Decimal(25) / Decimal(24)).ln() / ln_q_sr)
+    boost_sr = alpha0_sr / alpha0_sr_old
+    assert delta2_sr > 0 and alpha0_sr > Decimal("2.53e-8") and Decimal("3.92") < boost_sr < Decimal("3.93")
+
+    # 8. Strict automated Figure 1(b) TikZ coordinate verification against exact mathematical curves (tol <= 0.002):
+    #    Strip TeX '%' comments first, enforce strict TeX control-sequence allowlists (rejecting conditionals
+    #    such as \iffalse/\iftrue/\fi, macro definitions, \clip, \phantom, \tikzset, etc.), isolate the
+    #    Figure 1(b) scope, verify both curve \draw commands sit at brace depth 0 with exact TikZ styles,
+    #    consume every token inside each coordinates { ... } block (allowing signed coordinates, rejecting
+    #    unparsed leftovers), and enforce exact 12 points per curve (24 total), strictly increasing x, exact
+    #    endpoints, and |y - y_exact| <= 0.002.
+    tex_src = (Path(__file__).resolve().parent.parent / "paper" / "main.tex").read_text(encoding="utf-8")
+    tex_fig_tokens = _tokenize_tex(tex_src)
+    tex_fig_clean = _tokens_to_text(tex_fig_tokens)
+    doc_split = tex_fig_clean.split(r"\begin{document}", 1)
+    assert len(doc_split) == 2, "Missing \\begin{document} in paper/main.tex"
+    _FORBIDDEN_PREAMBLE_CS = {
+        "tikzset", "pgfset", "pgfplotsset", "def", "edef", "gdef", "xdef", "let",
+        "renewcommand", "providecommand", "iffalse", "iftrue", "AtBeginDocument", "AtBeginEnvironment",
+    }
+    preamble_bad_cs = sorted({
+        val for kind, val in _tokenize_tex(doc_split[0])
+        if kind == "CS" and val in _FORBIDDEN_PREAMBLE_CS
+    })
+    assert not preamble_bad_cs, f"Forbidden TikZ/macro override in preamble: {preamble_bad_cs}"
+    _FORBIDDEN_BODY_COND_CS = {
+        "iffalse", "iftrue", "ifnum", "ifx", "ifdim", "ifmmode", "if", "ifdefined", "else", "fi",
+    }
+    body_cond_cs = sorted({
+        val for kind, val in _tokenize_tex(doc_split[1])
+        if kind == "CS" and (val in _FORBIDDEN_BODY_COND_CS or (val.startswith("if") and val != "iff"))
+    })
+    assert not body_cond_cs, f"Forbidden TeX conditional(s) in document body: {body_cond_cs}"
+    fig1_envs = re.findall(
+        r"\\begin\{figure\}.*?\\label\{fig:thresholds-delta\}.*?\\end\{figure\}",
+        tex_fig_clean,
+        flags=re.DOTALL,
+    )
+    assert len(fig1_envs) == 1, f"Expected exact 1 Figure 1 environment, got {len(fig1_envs)}"
+    fig1_src = fig1_envs[0]
+    _FIG1B_ALLOWED_CS = {
+        " ", "\\", "PP", "approx", "bfseries", "delta", "draw", "fill",
+        "footnotesize", "foreach", "frac", "infty", "lbl", "lim", "log",
+        "mathrm", "node", "rho", "times", "tiny", "to", "xx",
+    }
+    _FIG1_ALLOWED_CS = _FIG1B_ALLOWED_CS | {
+        "begin", "caption", "centering", "end", "label", "ref",
+        "scriptsize", "text", "textbf", "v", "x",
+    }
+    fig1_bad_cs = sorted({
+        val for kind, val in _tokenize_tex(fig1_src)
+        if kind == "CS" and val not in _FIG1_ALLOWED_CS
+    })
+    assert not fig1_bad_cs, f"Disallowed TeX control sequence(s) in Figure 1: {fig1_bad_cs}"
+
+    def _normalize_tikz_opts(opt_str: str):
+        tokens = []
+        for raw_tok in opt_str.split(","):
+            tok = re.sub(r"\s*=\s*", "=", re.sub(r"\s+", " ", raw_tok.strip()))
+            assert tok, f"Empty TikZ style option in Figure 1: {opt_str!r}"
+            tokens.append(tok)
+        return tuple(tokens)
+
+    m_tikz = re.findall(r"\\begin\{tikzpicture\}\[([^\]]*)\]", fig1_src)
+    assert len(m_tikz) == 1, f"Expected exact 1 tikzpicture in Figure 1, got {len(m_tikz)}"
+    assert _normalize_tikz_opts(m_tikz[0]) == ("font=\\scriptsize", ">=stealth", "scale=0.92", "transform shape"), (
+        f"Unexpected Figure 1 tikzpicture options: {m_tikz[0]!r}"
+    )
+    assert len(re.findall(r"\\begin\{scope\}", fig1_src)) == 2 and len(re.findall(r"\\end\{scope\}", fig1_src)) == 2, (
+        "Expected exact 2 scope environments in Figure 1"
+    )
+    fig1_scopes = re.findall(r"\\begin\{scope\}(.*?)\\end\{scope\}", fig1_src, flags=re.DOTALL)
+    fig1b_scopes = [sc for sc in fig1_scopes if "(b) Power Saving" in sc]
+    assert len(fig1b_scopes) == 1, f"Expected exact 1 Figure 1(b) scope, got {len(fig1b_scopes)}"
+    fig1b_src = fig1b_scopes[0]
+    fig1b_tokens = _tokenize_tex(fig1b_src)
+    fig1b_bad_cs = sorted({
+        val for kind, val in fig1b_tokens
+        if kind == "CS" and val not in _FIG1B_ALLOWED_CS
+    })
+    assert not fig1b_bad_cs, f"Disallowed TeX control sequence(s) in Figure 1(b) scope: {fig1b_bad_cs}"
+    fig1b_foreach_cnt = sum(1 for kind, val in fig1b_tokens if kind == "CS" and val == "foreach")
+    assert fig1b_foreach_cnt == 1, f"Expected exact 1 \\foreach (X-ticks) in Figure 1(b), got {fig1b_foreach_cnt}"
+    assert re.match(r"^\s*\[\s*xshift\s*=\s*8\.6cm\s*\]", fig1b_src), (
+        f"Unexpected Figure 1(b) scope options: {fig1b_src[:80]!r}"
+    )
+
+    all_coord_kw = re.findall(r"\bcoordinates\b", fig1b_src)
+    coord_matches = list(
+        re.finditer(
+            r"(?<!\\)\\draw\[([^\]]+)\]\s*plot\[smooth\]\s*coordinates\s*\{([^}]*)\}",
+            fig1b_src,
+            flags=re.DOTALL,
+        )
+    )
+    assert len(all_coord_kw) == 2 and len(coord_matches) == 2, (
+        f"Expected exact 2 Figure 1(b) TikZ coordinate blocks, got {len(coord_matches)} "
+        f"(total 'coordinates' keywords={len(all_coord_kw)})"
+    )
+    for cm in coord_matches:
+        prefix_toks = _tokenize_tex(fig1b_src[:cm.start()])
+        brace_depth = sum(1 if t == ("CHAR", "{") else (-1 if t == ("CHAR", "}") else 0) for t in prefix_toks)
+        assert brace_depth == 0, (
+            f"Figure 1(b) curve \\draw command is nested inside braces (depth={brace_depth})"
+        )
+    coord_blocks = [(cm.group(1), cm.group(2)) for cm in coord_matches]
+
+    def _parse_tikz_coords_strict(body: str):
+        pts = []
+        pos = 0
+        n = len(body)
+        ws_pat = re.compile(r"\s*")
+        tok_pat = re.compile(r"\(\s*([-+]?(?:\d+(?:\.\d+)?|\.\d+))\s*,\s*([-+]?(?:\d+(?:\.\d+)?|\.\d+))\s*\)")
+        while True:
+            pos = ws_pat.match(body, pos).end()
+            if pos >= n:
+                break
+            m = tok_pat.match(body, pos)
+            assert m is not None, (
+                f"Unparsed non-whitespace token in Figure 1(b) coordinates block at offset {pos}: {body[pos:pos + 40]!r}"
+            )
+            pts.append((float(m.group(1)), float(m.group(2))))
+            pos = m.end()
+        return pts
+
+    expected_gray_opts = ("gray!75!black", "densely dashed", "line width=0.8pt")
+    expected_blue_opts = ("blue!75!black", "line width=1.15pt")
+
+    gray_pts, blue_pts = None, None
+    for style_str, body_str in coord_blocks:
+        norm_opts = _normalize_tikz_opts(style_str)
+        pts = _parse_tikz_coords_strict(body_str)
+        assert len(pts) == 12, f"Expected exact 12 sampled points in Figure 1(b) curve, got {len(pts)}"
+        if norm_opts == expected_gray_opts:
+            assert gray_pts is None, "Duplicate gray curve in Figure 1(b)"
+            gray_pts = pts
+        elif norm_opts == expected_blue_opts:
+            assert blue_pts is None, "Duplicate blue curve in Figure 1(b)"
+            blue_pts = pts
+        else:
+            raise AssertionError(
+                f"Unexpected Figure 1(b) curve style options {norm_opts!r}; "
+                f"expected {expected_gray_opts!r} or {expected_blue_opts!r}"
+            )
+    assert gray_pts is not None and blue_pts is not None, "Missing gray or blue curve in Figure 1(b)"
+    assert len(gray_pts) + len(blue_pts) == 24
+
+    def _exact_delta_he_f(L_val: float) -> float:
+        lnq = L_val * math.log(10.0)
+        def _f1(th):
+            inv = 1.0 / (1.0 - th)
+            ln_q1 = inv * math.log(4.0) + 2.0 * math.log(inv - 0.5) + 2.0
+            return (1.0 - th) * (0.5 - ln_q1 / (2.0 * lnq))
+        def _he_min_ln(rb, gr):
+            A = 4.0 * rb + 2.0 * gr - 2.0
+            B = 4.0 * rb + gr - 3.0
+            u = (-B + math.sqrt(B * B + 4.0 * A)) / (2.0 * A)
+            return -math.log(u) + 2.0 * rb * math.log(1.0 + 2.0 * u) + gr * math.log(1.0 + u)
+        def _hg(th):
+            b_lo, b_hi = 1.0 - th + 1e-12, th - 1e-12
+            for _ in range(55):
+                bm = 0.5 * (b_lo + b_hi)
+                g1 = (th - bm) * (0.25 - _he_min_ln(2.0 * th / (th - bm), 1.0 / (th - bm)) / lnq)
+                g2 = (th + bm - 1.0) * (0.25 - _he_min_ln(2.0 + 2.0 / (th + bm - 1.0), 1.0 / (th + bm - 1.0)) / lnq)
+                if g1 > g2:
+                    b_lo = bm
+                else:
+                    b_hi = bm
+            bm = 0.5 * (b_lo + b_hi)
+            return min(
+                (th - bm) * (0.25 - _he_min_ln(2.0 * th / (th - bm), 1.0 / (th - bm)) / lnq),
+                (th + bm - 1.0) * (0.25 - _he_min_ln(2.0 + 2.0 / (th + bm - 1.0), 1.0 / (th + bm - 1.0)) / lnq),
+            )
+        t_lo, t_hi = 0.500001, 0.9999
+        for _ in range(55):
+            tm = 0.5 * (t_lo + t_hi)
+            if _f1(tm) > _hg(tm):
+                t_lo = tm
+            else:
+                t_hi = tm
+        tm = 0.5 * (t_lo + t_hi)
+        return min(_f1(tm), _hg(tm))
+
+    def _exact_delta_spb_f(L_val: float) -> float:
+        lnq = L_val * math.log(10.0)
+        def _f1(th):
+            inv = 1.0 / (1.0 - th)
+            ln_q1 = inv * math.log(4.0) + 2.0 * math.log(inv - 0.5) + 2.0
+            return (1.0 - th) * (0.5 - ln_q1 / (2.0 * lnq))
+        def _ln_lam(r):
+            return math.log(4.0 * r - 2.0) + 2.0 * r * math.log((2.0 * r) / (2.0 * r - 1.0))
+        def _hg(th):
+            b_lo, b_hi = 1.0 - th + 1e-12, th - 1e-12
+            for _ in range(55):
+                bm = 0.5 * (b_lo + b_hi)
+                g1 = (th - bm) * (0.25 - _ln_lam((2.0 * th + 1.0) / (th - bm)) / lnq)
+                g2 = (th + bm - 1.0) * (0.25 - _ln_lam(2.0 + 3.0 / (th + bm - 1.0)) / lnq)
+                if g1 > g2:
+                    b_lo = bm
+                else:
+                    b_hi = bm
+            bm = 0.5 * (b_lo + b_hi)
+            return min(
+                (th - bm) * (0.25 - _ln_lam((2.0 * th + 1.0) / (th - bm)) / lnq),
+                (th + bm - 1.0) * (0.25 - _ln_lam(2.0 + 3.0 / (th + bm - 1.0)) / lnq),
+            )
+        t_lo, t_hi = 0.500001, 0.9999
+        for _ in range(55):
+            tm = 0.5 * (t_lo + t_hi)
+            if _f1(tm) > _hg(tm):
+                t_lo = tm
+            else:
+                t_hi = tm
+        tm = 0.5 * (t_lo + t_hi)
+        return min(_f1(tm), _hg(tm))
+
+    def _L_of_x(x_val: float) -> float:
+        return 7.0 * math.exp((x_val / 6.5) * (math.log(200.0) - math.log(7.0)))
+
+    fig1b_max_err = 0.0
+    for curve_name, pts, delta_fn in [
+        ("Single-P^b", gray_pts, _exact_delta_spb_f),
+        ("Hyperplane-Excision", blue_pts, _exact_delta_he_f),
+    ]:
+        for idx_p in range(len(pts) - 1):
+            assert pts[idx_p][0] < pts[idx_p + 1][0], (
+                f"Figure 1(b) {curve_name} x-coordinates not strictly increasing at index {idx_p}: "
+                f"{pts[idx_p]} -> {pts[idx_p + 1]}"
+            )
+        for x_p, y_p in pts:
+            assert x_p >= 0.0, f"Figure 1(b) {curve_name} has negative x-coordinate {x_p}"
+            L_p = _L_of_x(x_p)
+            y_exact = 0.35 + 3.0 * (delta_fn(L_p) / 0.09)
+            err = abs(y_p - y_exact)
+            if err > fig1b_max_err:
+                fig1b_max_err = err
+            assert err <= 0.002, f"Figure 1(b) {curve_name} mismatch at ({x_p}, {y_p}): exact y={y_exact:.5f} (err={err:.5f})"
+
+    # Explicit exact start/end endpoint checks on Figure 1(b)
+    assert abs(gray_pts[0][0] - 0.222) <= 1e-6 and abs(gray_pts[0][1] - 0.350) <= 1e-6
+    assert abs(blue_pts[0][0] - 0.118) <= 1e-6 and abs(blue_pts[0][1] - 0.350) <= 1e-6
+    assert abs(gray_pts[-1][0] - 6.500) <= 1e-6 and abs(gray_pts[-1][1] - 3.026) <= 1e-6
+    assert abs(blue_pts[-1][0] - 6.500) <= 1e-6 and abs(blue_pts[-1][1] - 3.031) <= 1e-6
+    assert blue_pts[-1][1] > gray_pts[-1][1], "Figure 1(b) endpoints at q=10^200 must be distinct"
 
     return {
         "lam_tp_12d": f"{lam_tp:.6f}",
-        "lam_gb_12d": f"{lam_gb:.6f}",
+        "m2_gb_12d": f"{m2_gb_4:.6f}",
+        "m2_pp_12d": f"{m2_pp_4:.6f}",
         "lam_sr_12d": f"{lam_sr:.6f}",
+        "delta_1e200": f"{delta_at_1e200:.6f}",
         "alpha0_tp_at_Q0": f"{alpha0_tp:.3e}",
         "alpha0_sr_at_Q0": f"{alpha0_sr:.3e}",
+        "alpha0_sr_boost": f"{boost_sr:.4f}",
+        "spb_shared_boxes": spb_shared_boxes,
+        "fig1b_pts_checked": len(gray_pts) + len(blue_pts),
+        "fig1b_max_err": f"{fig1b_max_err:.5f}",
     }
 
 
@@ -1674,23 +2647,321 @@ def verify_V11_hygiene_and_refs():
     #    Both must be @misc with their arXiv identifiers in howpublished for standard amsplain.bst
     #    rendering (and lem:aug-bezout is proved self-contained in text with zero logical dependence
     #    on either prior-art preprint), while checking published-venue metadata (DOI, ISBN, or
-    #    Asterisque volume) and zero-preprint tokens across ALL 13 published records (8 journal
-    #    articles + 5 books/proceedings: 12 external logical proof inputs + 1 background Betti-bound
-    #    comparison Katz2001).
+    #    Asterisque volume) and zero-preprint tokens across ALL 14 published records (9 journal
+    #    articles + 5 books/proceedings: 11 external logical proof inputs + 3 outside-proof
+    #    background/boundary references Katz2001, Swan1962, and Berlekamp1976).
     disclosed_prior_art = {
         "GouWangXu2026": "2611.18825",
         "SawinShusterman2025": "2506.17071",
     }
     disclosed_prior_art_keys = set(disclosed_prior_art.keys())
-    background_comparison = {"Katz2001"}
+    outside_proof_refs = {"Katz2001", "Swan1962", "Berlekamp1976"}
+    assert "DeligneLusztig1976" not in bib_keys, "DeligneLusztig1976 should be retired in v2.0"
     assert disclosed_prior_art_keys <= bib_keys, f"Missing disclosed prior-art entries in refs.bib: {disclosed_prior_art_keys - bib_keys}"
-    assert background_comparison <= bib_keys, "Missing background comparison entry Katz2001 in refs.bib"
+    assert outside_proof_refs <= bib_keys, f"Missing outside-proof background/boundary refs in refs.bib: {outside_proof_refs - bib_keys}"
     published_keys = bib_keys - disclosed_prior_art_keys
-    logical_proof_inputs = published_keys - background_comparison
-    assert len(bib_keys) == 15, f"Expected 15 refs.bib entries, got {len(bib_keys)}"
-    assert len(published_keys) == 13, f"Expected 13 published records, got {len(published_keys)}"
-    assert len(logical_proof_inputs) == 12, f"Expected 12 logical proof inputs, got {len(logical_proof_inputs)}"
+    logical_proof_inputs = published_keys - outside_proof_refs
+    assert len(bib_keys) == 16, f"Expected 16 refs.bib entries, got {len(bib_keys)}"
+    assert len(published_keys) == 14, f"Expected 14 published records, got {len(published_keys)}"
+    assert len(logical_proof_inputs) == 11, f"Expected 11 logical proof inputs, got {len(logical_proof_inputs)}"
     assert len(disclosed_prior_art_keys) == 2
+
+    # Check SawinShusterman2022 protects uppercase T in {$\mathbb{F}_q[T]$}
+    assert "{$\\mathbb{F}_q[T]$}" in bib, "SawinShusterman2022 title must brace {$\\mathbb{F}_q[T]$} for amsplain.bst"
+
+    # Check Lean 4 certificate has exact 18 DISTINCT #print axioms statements
+    lean_txt = (repo_root / "lean" / "FqGoldbachBounds.lean").read_text(encoding="utf-8")
+    lean_print_axioms = re.findall(r"^#print axioms (FqGoldbachBounds\.\w+)", lean_txt, flags=re.MULTILINE)
+    assert len(lean_print_axioms) == 18, f"Expected 18 #print axioms in FqGoldbachBounds.lean, got {len(lean_print_axioms)}"
+    assert len(set(lean_print_axioms)) == 18, f"Duplicate #print axioms names in FqGoldbachBounds.lean: {lean_print_axioms}"
+
+    # Strict field-level cross-file consistency checks (eliminating bare-substring false negatives):
+    readme_txt = (repo_root / "README.md").read_text(encoding="utf-8")
+    cff_txt = (repo_root / "CITATION.cff").read_text(encoding="utf-8")
+
+    # (a) Reject ANY comparator before or after 1.923 (decimal or 15-digit integer form) across main.tex,
+    #     README.md, CITATION.cff, normalizing TeX brace groups {...}, math shifts $, spacing/formatting/no-op
+    #     macros (\relax, \protect, \expandafter, \empty, ...), and % comments (so e.g.
+    #     '\ge\relax {1. 923020 \times 10^{14}}', '{1.923020} \le q', or '\ge 192302000000000' is always
+    #     caught); allow ONLY the exact bracketed crossover notations 1.92302 / 1.923020 / 1.923021 /
+    #     1.9230205 / 1.92302047(122) and the verified prime counterexample 192301000000007, AND positively
+    #     bind every fixed-witness 1.924 x 10^14 claim across all three files.
+    tex_no_comments_all = _tokens_to_text(tex_tokens)
+    tex_body_split = tex_no_comments_all.split(r"\begin{document}", 1)
+    assert len(tex_body_split) == 2, "Missing \\begin{document} in paper/main.tex"
+    _FORBIDDEN_DOC_BODY_CS = {
+        "iffalse", "iftrue", "ifnum", "ifx", "ifdim", "ifmmode", "if", "ifdefined", "else", "fi",
+        "def", "edef", "gdef", "xdef", "let", "renewcommand", "providecommand", "newcommand",
+    }
+    bad_body_cs = sorted({
+        val for kind, val in _tokenize_tex(tex_body_split[1])
+        if kind == "CS" and (val in _FORBIDDEN_DOC_BODY_CS or (val.startswith("if") and val != "iff"))
+    })
+    assert not bad_body_cs, f"Forbidden TeX conditional/macro redefinition in document body: {bad_body_cs}"
+
+    _TEX_SPACING_OR_WRAP_CS = {
+        ",", ";", ":", "!", " ", "quad", "qquad", "enspace", "thinspace", "medspace", "thickspace",
+        "allowbreak", "mathopen", "mathclose", "mathord", "mathpunct", "mathrm", "mathbf", "textbf",
+        "text", "displaystyle", "textstyle", "scriptstyle", "left", "right",
+        "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr",
+        "relax", "protect", "expandafter", "empty",
+    }
+
+    def _normalize_comp_text(src: str, is_tex: bool) -> str:
+        # Preserve '%' inside Markdown/YAML while stripping TeX comments in main.tex via _tokenize_tex.
+        if is_tex:
+            toks = _tokenize_tex(src)
+        else:
+            toks = _tokenize_tex(src.replace("%", "\x00"))
+        out = []
+        for kind, val in toks:
+            if kind == "CS":
+                if val in _TEX_SPACING_OR_WRAP_CS:
+                    out.append(" ")
+                else:
+                    out.append(" \\" + val + " ")
+            else:
+                if val == "\x00":
+                    out.append("%")
+                elif val in "{}$":
+                    continue
+                elif val == "~":
+                    out.append(" ")
+                else:
+                    out.append(val)
+        norm = re.sub(r"\s+", " ", "".join(out))
+        # Collapse TeX-ignored intra-number whitespace adjacent to decimal points and between digits
+        # inside normalized numeric tokens (e.g. '\ge\relax {1. 923020 \times 10^{14}}' or '\ge {1 . 923020}').
+        while True:
+            collapsed = re.sub(r"(\d)\s*\.\s*(\d)", r"\1.\2", norm)
+            collapsed = re.sub(r"(?<=\d)\s+(?=\d)", "", collapsed)
+            if collapsed == norm:
+                break
+            norm = collapsed
+        return norm
+
+    def _collapse_int_commas(s: str) -> str:
+        cur = s
+        while True:
+            nxt = re.sub(r"(?<=\d),(?=\d)", "", cur)
+            nxt = re.sub(r"(\d{3})\s*,\s*(\d{3})", r"\1\2", nxt)
+            nxt = re.sub(r"(?<=\d)\s+(?=\d)", "", nxt)
+            if nxt == cur:
+                break
+            cur = nxt
+        return cur
+
+    allowed_1923_tokens = {"1.92302", "1.923020", "1.923021", "1.9230205", "1.92302047", "1.92302047122"}
+    allowed_1923_15d_ints = {"192301000000007"}
+    comp_ops = r"(?:>=|>|\\geqslant\b|\\geq\b|\\ge\b|≥|<=|<|\\leqslant\b|\\leq\b|\\le\b|≤)"
+    comp_before_pat = re.compile(comp_ops + r"\s*1\.923")
+    comp_after_pat = re.compile(
+        r"1\.923\d*(?:\s*(?:\\times\s*10\s*\^\s*14|e14))?\s*" + comp_ops
+    )
+    comp_before_15d_pat = re.compile(comp_ops + r"\s*1923\d{11}(?!\d)")
+    comp_after_15d_pat = re.compile(r"(?<!\d)1923\d{11}\s*" + comp_ops)
+    norm_comp_by_file = {}
+    for fname, body_txt, is_tex in [
+        ("main.tex", tex, True),
+        ("README.md", readme_txt, False),
+        ("CITATION.cff", cff_txt, False),
+    ]:
+        norm_comp = _normalize_comp_text(body_txt, is_tex=is_tex)
+        norm_comp_by_file[fname] = norm_comp
+        assert not comp_before_pat.search(norm_comp), f"Forbidden comparator before 1.923 in {fname}"
+        assert not comp_after_pat.search(norm_comp), f"Forbidden comparator after 1.923 in {fname}"
+        found_1923 = re.findall(r"1\.923\d*", norm_comp)
+        assert found_1923, f"Expected bracketed crossover 1.92302* notation in {fname}"
+        bad_1923 = [tok for tok in found_1923 if tok not in allowed_1923_tokens]
+        assert not bad_1923, f"Unbracketed 1.923 token(s) {bad_1923} in {fname}"
+        norm_nocomma = _collapse_int_commas(norm_comp)
+        assert not comp_before_15d_pat.search(norm_nocomma), (
+            f"Forbidden comparator before 15-digit 1923* integer in {fname}"
+        )
+        assert not comp_after_15d_pat.search(norm_nocomma), (
+            f"Forbidden comparator after 15-digit 1923* integer in {fname}"
+        )
+        found_1923_15d = re.findall(r"(?<!\d)1923\d{11}(?!\d)", norm_nocomma)
+        bad_1923_15d = [tok for tok in found_1923_15d if tok not in allowed_1923_15d_ints]
+        assert not bad_1923_15d, f"Unapproved 15-digit 1923* integer(s) {bad_1923_15d} in {fname}"
+        assert "1.924" in norm_comp, f"Missing strictly certified 1.924e14 threshold in {fname}"
+
+    # Positive allowlist phrase-binding across ALL fixed-witness 1.924 x 10^14 claims in main.tex, README.md, CITATION.cff:
+    fixed_witness_bindings = [
+        (
+            "main.tex",
+            "Abstract",
+            r"certifying pure O_q\(q\^23d/24\) error for all odd prime powers q \\ge ([^,;)]+?), Lean-certified",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "main.tex",
+            "Intro Sec. 1",
+            r"\(strictly certified for all odd prime powers q \\ge ([^;)]+?) and Lean-certified",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "main.tex",
+            "Cor. 1.4(i) L211",
+            r"pure O_q\(q\^23d/24\) error is strictly certified for all odd prime powers q \\ge ([^;)]+?) via",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "main.tex",
+            "Fig. 1(b) callout",
+            r"q_\*\s*\\approx\s*1\.92302\s*\\times\s*10\^14\s*\\\\\s*cert\.\s*([^;]+?)\s*\\\\\s*Lean\s*2\s*\\times\s*10\^14",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "main.tex",
+            "Sec. 5 proof split evaluation",
+            r"all three terms in \\eqref eq:delta-B-raw exceed \\frac 124 at q = ([^;)]+?) with directed rational-interval",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "main.tex",
+            "Sec. 5 proof certification",
+            r"\(verified in \\texttt \[V10\]\), certifying pure O_q\(q\^23d/24\) error for all odd prime powers q \\ge ([^;)]+?)\.\s+Moreover",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "main.tex",
+            "Sec. 7 verification summary",
+            r"the fixed split at ([^,;)]+?), and 10\^200",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "README.md",
+            "Advance 2",
+            r"\*\*strictly certified for all odd prime powers q \\ge ([^*]+?)\*\* and formally certified in Lean 4",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "README.md",
+            "Highlights 1",
+            r"certifies pure O_q\(q\^23d/24\) error for all odd prime powers q \\ge ([^()]+?) \(Lean-certified",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "README.md",
+            "Scope Separation",
+            r"fixed split at ([^,;)]+?), and 10\^200",
+            r"1.924 \times 10^14",
+        ),
+        (
+            "CITATION.cff",
+            "abstract",
+            r"O_q\(q\^\(23d/24\)\) for all odd prime powers q >= ([^,;)]+?), formally certified in Lean 4",
+            "1.924e14",
+        ),
+    ]
+    for fname, site_label, pat, expected_thr in fixed_witness_bindings:
+        hits = [h.strip() for h in re.findall(pat, norm_comp_by_file[fname])]
+        assert hits == [expected_thr], (
+            f"Fixed-witness 1.924e14 phrase-binding mismatch in {fname} ({site_label}): "
+            f"expected [{expected_thr!r}], got {hits!r}"
+        )
+
+    # (b) Structured YAML field parser for CITATION.cff (ignoring YAML '#' comments)
+    def _parse_cff_yaml(raw_yaml: str) -> dict:
+        fields = {}
+        lines = raw_yaml.replace("\r\n", "\n").splitlines()
+        idx_y = 0
+        while idx_y < len(lines):
+            ln = lines[idx_y]
+            stripped = ln.strip()
+            if not stripped or stripped.startswith("#"):
+                idx_y += 1
+                continue
+            m_kv = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", ln)
+            if m_kv:
+                k_name = m_kv.group(1)
+                val_part = m_kv.group(2).strip()
+                if val_part in (">-", ">", "|", "|-"):
+                    block_lines = []
+                    idx_y += 1
+                    while idx_y < len(lines):
+                        nxt = lines[idx_y]
+                        if nxt.startswith("  ") or nxt.startswith("\t") or not nxt.strip():
+                            block_lines.append(nxt.strip())
+                            idx_y += 1
+                        else:
+                            break
+                    fields[k_name] = " ".join(x for x in block_lines if x)
+                    continue
+                # Strip inline YAML comment outside quotes
+                if val_part.startswith('"') and val_part.endswith('"') and len(val_part) >= 2:
+                    fields[k_name] = val_part[1:-1]
+                elif val_part.startswith("'") and val_part.endswith("'") and len(val_part) >= 2:
+                    fields[k_name] = val_part[1:-1]
+                else:
+                    fields[k_name] = re.sub(r"\s+#.*$", "", val_part).strip()
+            idx_y += 1
+        return fields
+
+    cff_fields = _parse_cff_yaml(cff_txt)
+    assert cff_fields.get("cff-version") == "1.2.0", f"CITATION.cff cff-version mismatch: {cff_fields.get('cff-version')}"
+    assert cff_fields.get("version") == "2.0.0", f"CITATION.cff version mismatch: {cff_fields.get('version')}"
+    assert cff_fields.get("license") == "MIT", f"CITATION.cff license mismatch: {cff_fields.get('license')}"
+    cff_abs = cff_fields.get("abstract", "")
+    assert cff_abs, "Missing CITATION.cff abstract field"
+    # Bind EVERY numeric threshold directly to its specific theorem/problem phrase via full-number extraction:
+    cff_theorem_bindings = [
+        ("uniform binary Goldbach", r"\bq\s*>=\s*([0-9][0-9,]*)\s+for\s+binary\s+Goldbach\b", "27,435,716"),
+        ("uniform prime pairs", r"\bq\s*>=\s*([0-9][0-9,]*)\s+for\s+uniform\s+prime\s+pairs\b", "7,936,316"),
+        ("small-radical twin primes", r"\bsmall-radical\s+thresholds\s+([0-9][0-9,]*)\s*\(\s*twin\s+primes\s*\)", "6,044,486"),
+        ("small-radical binary Goldbach", r"\band\s+([0-9][0-9,]*)\s*\(\s*Goldbach\b", "21,304,655"),
+        (
+            "certified 23d/24 threshold",
+            r"O_q\(q\^\(23d/24\)\)\s+for\s+all\s+odd\s+prime\s+powers\s+q\s*>=\s*([0-9]+(?:\.[0-9]+)?)e14\b",
+            "1.924",
+        ),
+        (
+            "Lean arithmetic statement count",
+            r"\bcertifying\s+([0-9]+)\s+arithmetic\s+statements\b",
+            "18",
+        ),
+    ]
+    for label_name, pat, expected_val in cff_theorem_bindings:
+        hits = re.findall(pat, cff_abs)
+        assert hits == [expected_val], (
+            f"CITATION.cff theorem-bound mismatch for {label_name}: expected [{expected_val!r}], got {hits!r}"
+        )
+    # Also verify exact inventory of all comma-formatted integers in CITATION.cff abstract (no stray/prefixed numbers)
+    cff_comma_ints = re.findall(r"(?<![0-9,])\d{1,3}(?:,\d{3})+(?![0-9,])", cff_abs)
+    assert cff_comma_ints == ["27,435,716", "7,936,316", "6,044,486", "21,304,655"], (
+        f"CITATION.cff comma-integer inventory mismatch: {cff_comma_ints}"
+    )
+
+    # (c) Bind Lean theorem count (18) explicitly to theorem-count context across CITATION.cff, README.md, main.tex
+    cff_thm_counts = re.findall(r"certifying\s+(\d+)\s+arithmetic\s+statements", cff_abs)
+    assert cff_thm_counts == ["18"], f"CITATION.cff Lean theorem count mismatch: {cff_thm_counts}"
+    readme_thm_pairs = re.findall(r"\b(\d+)/(\d+)\s+\[\]", readme_txt)
+    readme_axioms_cnt = re.findall(r"all\s+\*\*(\d+)\*\*\s+`#print axioms`", readme_txt)
+    readme_stmts_cnt = re.findall(r"certifies\s+the\s+(\d+)\s+arithmetic\s+statements", readme_txt)
+    assert readme_thm_pairs == [("18", "18")] and readme_axioms_cnt == ["18"] and readme_stmts_cnt == ["18"], (
+        f"README.md Lean theorem count mismatch: pairs={readme_thm_pairs}, axioms={readme_axioms_cnt}, stmts={readme_stmts_cnt}"
+    )
+    tex_no_comments = _tokens_to_text(tex_tokens)
+    tex_thm_pairs = re.findall(r"\$(\d+)/(\d+)\$\s+empty\s+axiom\s+lists", tex_no_comments)
+    tex_stmts_cnt = re.findall(r"certifies\s+the\s+\$(\d+)\$\s+listed\s+arithmetic\s+statements", tex_no_comments)
+    assert tex_thm_pairs == [("18", "18")] and tex_stmts_cnt == ["18"], (
+        f"main.tex Lean theorem count mismatch: pairs={tex_thm_pairs}, stmts={tex_stmts_cnt}"
+    )
+    # Also ensure no stray or digit-prefixed mutated threshold integers anywhere in README.md or main.tex
+    for fname, body_txt in [("README.md", readme_txt), ("main.tex", tex_no_comments)]:
+        norm_body = body_txt.replace("{,}", ",")
+        all_int_tokens = re.findall(r"(?<![0-9.])\d+(?:,\d+)*(?!\.\d)", norm_body)
+        for expected_num, prefix_re in [
+            ("27,435,716", r"27,435,71\d"),
+            ("7,936,316", r"7,936,31\d"),
+            ("6,044,486", r"6,044,48\d"),
+            ("21,304,655", r"21,304,65\d"),
+        ]:
+            full_hits = [tok for tok in all_int_tokens if re.search(prefix_re, tok)]
+            assert full_hits and all(h == expected_num for h in full_hits), (
+                f"Mutated headline threshold in {fname} for {expected_num}: found {full_hits}"
+            )
 
     entries = re.split(r"(?=@\w+\{)", bib)
     parsed_entries = {}
@@ -1741,26 +3012,27 @@ def verify_V11_hygiene_and_refs():
     )
     journal_articles = sum(1 for k in published_keys if entry_types[k] == "article")
     books_and_proceedings = sum(1 for k in published_keys if entry_types[k] in ("book", "incollection"))
-    assert journal_articles == 8, f"Expected 8 journal articles, got {journal_articles}"
+    assert journal_articles == 9, f"Expected 9 journal articles, got {journal_articles}"
     assert books_and_proceedings == 5, f"Expected 5 books/proceedings, got {books_and_proceedings}"
-    assert journal_articles + books_and_proceedings == len(published_keys) == 13
+    assert journal_articles + books_and_proceedings == len(published_keys) == 14
 
-    # Confirm Katz2001 is never cited inside the mathematical proof sections (Sections 2-5)
+    # Confirm Katz2001, Swan1962, and Berlekamp1976 are never cited inside the mathematical proof sections (Sections 2-5)
     sec2_matches = [s for s in sections if s[1].startswith("Squarefree Progressions")]
-    sec6_matches = [s for s in sections if s[1].startswith("Machine Verification")]
+    sec6_matches = [s for s in sections if s[1].startswith("Structural Boundaries")]
     assert len(sec2_matches) == 1 and len(sec6_matches) == 1 and sec2_matches[0][0] < sec6_matches[0][0], (
         "Could not locate proof section boundaries in main.tex"
     )
     sec2_start = sec2_matches[0][0]
     sec6_start = sec6_matches[0][0]
-    assert all(
-        "Katz2001" not in keys
-        for c_idx, _, keys in cite_occurrences
-        if sec2_start <= c_idx < sec6_start
-    ), "Katz2001 should only be cited outside proof Sections 2-5"
-    assert "Katz2001" not in _tokens_to_text(tex_tokens[sec2_start:sec6_start]), (
-        "Katz2001 should only be cited outside proof Sections 2-5"
-    )
+    for non_proof_key in outside_proof_refs:
+        assert all(
+            non_proof_key not in keys
+            for c_idx, _, keys in cite_occurrences
+            if sec2_start <= c_idx < sec6_start
+        ), f"{non_proof_key} should only be cited outside proof Sections 2-5"
+        assert non_proof_key not in _tokens_to_text(tex_tokens[sec2_start:sec6_start]), (
+            f"{non_proof_key} should only be cited outside proof Sections 2-5"
+        )
 
     for key, body in parsed_entries.items():
         for always_bad in [r"blog", r"github\.com", r"unpublished"]:
@@ -1794,15 +3066,56 @@ def verify_V11_hygiene_and_refs():
     label_set = set(labels)
     assert refs <= label_set, f"Undefined LaTeX refs: {refs - label_set}"
 
-    # 4. README.md Markdown table column-count alignment check
-    readme_lines = (repo_root / "README.md").read_text(encoding="utf-8").splitlines()
+    # 4. Field-level parity between README.md Markdown table rows and paper/main.tex tab:summary rows
+    readme_lines = readme_txt.splitlines()
     table_rows = [ln for ln in readme_lines if ln.strip().startswith("|") and ln.strip().endswith("|")]
-    assert len(table_rows) >= 6
+    assert len(table_rows) == 8, f"Expected 8 README table lines (header + sep + 6 data rows), got {len(table_rows)}"
     header_pipes = table_rows[0].count("|")
     for row in table_rows:
         assert row.count("|") == header_pipes, f"README table column mismatch: {row}"
 
-    # 5. Six-pattern regex scan for local paths and PII across ALL 8 repository files (offline; no remote DOI lookup)
+    def _norm_table_num(cell: str) -> str:
+        s = cell.strip()
+        s = s.replace("**", "").replace("$", "").replace("{,}", ",").strip()
+        s = re.sub(r"^q\s*\\ge\s*", "", s).strip()
+        if s in ("—", "---", "--"):
+            return "---"
+        return s
+
+    readme_parsed_rows = []
+    for row in table_rows[2:]:
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        assert len(cells) == 6, f"Expected 6 columns in README row: {row}"
+        readme_parsed_rows.append((_norm_table_num(cells[2]), _norm_table_num(cells[3]), _norm_table_num(cells[4])))
+
+    m_tab = re.search(
+        r"\\label\{tab:summary\}.*?\\midrule(.*?)\\bottomrule",
+        tex_no_comments,
+        flags=re.DOTALL,
+    )
+    assert m_tab, "Could not locate tab:summary in paper/main.tex"
+    tex_data_lines = [ln.strip() for ln in m_tab.group(1).splitlines() if "&" in ln]
+    assert len(tex_data_lines) == 6, f"Expected 6 data rows in tab:summary, got {len(tex_data_lines)}"
+    tex_parsed_rows = []
+    for ln in tex_data_lines:
+        ln_clean = re.sub(r"\\\\\s*$", "", ln).strip()
+        cells = [c.strip() for c in ln_clean.split("&")]
+        assert len(cells) == 6, f"Expected 6 columns in tab:summary row: {ln}"
+        tex_parsed_rows.append((_norm_table_num(cells[2]), _norm_table_num(cells[3]), _norm_table_num(cells[4])))
+
+    expected_table_rows = [
+        ("6,044,486", "5,944,234", "5,910,238"),
+        ("27,435,716", "27,380,116", "27,257,240"),
+        ("7,936,316", "7,863,767", "7,820,348"),
+        ("21,304,655", "18,631,200", "18,543,324"),
+        ("2,755,843", "---", "---"),
+        ("50,387,561", "---", "---"),
+    ]
+    assert readme_parsed_rows == expected_table_rows, f"README table numeric mismatch: {readme_parsed_rows}"
+    assert tex_parsed_rows == expected_table_rows, f"tab:summary numeric mismatch: {tex_parsed_rows}"
+    assert readme_parsed_rows == tex_parsed_rows, "README table and main.tex tab:summary out of sync"
+
+    # 5. Seven-pattern regex scan for local paths, emails, and PII across ALL 8 repository files (offline; no remote DOI lookup)
     bs = chr(92)
     pii_patterns = (
         r"[A-Za-z]:" + bs + bs,
@@ -1811,6 +3124,7 @@ def verify_V11_hygiene_and_refs():
         "us" + "ers" + bs + bs,
         r"\bwa" + r"ve\s*[0-9]{2}",
         r"jo" + r"b_[0-9a-f]{6,}",
+        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
     )
     checked_files = [
         repo_root / ".gitignore",
@@ -1878,8 +3192,9 @@ def verify_V11_hygiene_and_refs():
         "journal_articles": journal_articles,
         "books_and_proceedings": books_and_proceedings,
         "logical_proof_inputs": len(logical_proof_inputs),
-        "background_comparison": len(background_comparison),
+        "outside_proof_refs": len(outside_proof_refs),
         "disclosed_prior_art": len(disclosed_prior_art),
+        "lean_theorems": len(lean_print_axioms),
         "latex_labels": len(label_set),
         "readme_table_cols": header_pipes - 1,
         "checked_files": len(checked_files),
@@ -1900,51 +3215,52 @@ def main():
     r3 = verify_V3_deg1_progressions()
     print(f"  PASS: {r3['checked_deg1_progressions']} exact progressions verified.")
 
-    print("[V4] Exhaustive D0-smooth Mobius identity, Rankin bounds & Regimes I-III tail exponents/margins (eps = 1/1000)...")
+    print("[V4] Exhaustive D0-smooth Mobius identity, uniform omega(h)=o_q(n), Rankin & Regimes I-III (eps=1/1000)...")
     r4 = verify_V4_smooth_mobius_and_tail()
-    print(f"  PASS: {len(r4['identity_cases'])} polynomial families verified; Rankin & Regimes I-III margins ok; Q2a upper bound(eps=1/1000) = {r4['Q2a_upper_bound_eps_1_1000']:,.2f} < 6,044,486.")
+    print(f"  PASS: {len(r4['identity_cases'])} families + {r4['omega_sublinear_checked']} omega(h) polys; Q2a_TP={r4['Q2a_upper_bound_eps_1_1000']:,.2f}, Q2a_PP={r4['Q2a_pp_upper_bound_eps_1_1000']:,.2f}.")
 
-    print("[V5] Full (j, k) divisor-switching grid defects, full-period monotonicity proofs (periods 315/85/15) & extremes<=20000...")
+    print("[V5] Full (j, k) divisor-switching grids: exact int/Fraction full-period proofs (315/15/616/24/14500) + float HE scans (n<=20000)...")
     r5 = verify_V5_full_grid_defects()
     for row in r5:
         print(
-            f"  PASS: {row['name']} -> period_max_def_2a={row['period_max_defect_2a']}, "
-            f"period_max_def_2b={row['period_max_defect_2b']} at {row['period_max_2b_wit']} "
-            f"(n<=200: 2a={row['max_defect_2a_n_le_200']}, 2b={row['max_defect_2b_n_le_200']}), "
-            f"Grid1 min_L={row['grid1_min_L']} at {row['grid1_min_wit']}, Grid2 min_L={row['grid2_min_L']} at {row['grid2_min_wit']}, "
-            f"period={row['period']} incs={row['period_incs']}"
+            f"  PASS: {row['name']} -> 2a={row['period_max_defect_2a']}, "
+            f"2b={row['period_max_defect_2b']} at {row['period_max_2b_wit']}, "
+            f"min_L=({row['grid1_min_L']},{row['grid2_min_L']}), period={row['period']} incs={row['period_incs']}"
         )
 
-    print("[V6] General-ratio saddle identity & independent Chern-class vs transformed chi_c checks (10 pairs, incl. a = 1)...")
+    print("[V6] General-ratio & Hyperplane-Excision saddle identities, Pascal excision recurrence & Chern vs transformed chi_c...")
     r6 = verify_V6_saddle_and_chi()
-    print(f"  PASS: {r6['saddle_rhos_verified']} rational saddles & {r6['exact_chi_pairs_verified']} Chern/transformed chi_c pairs.")
+    print(f"  PASS: {r6['saddle_rhos_verified']} Segre + {r6['he_saddles_verified']} HE saddles, Pascal recurrence, & {r6['exact_chi_pairs_verified']} Chern/transformed chi_c pairs.")
 
-    print("[V7] Exact Fraction threshold certifications (Theorems A, B, C, D)...")
+    print("[V7] Exact Fraction threshold & explicit delta_B certifications (Theorems A, B(i), B(ii), C, D & Cor. delta_B)...")
     r7 = verify_V7_exact_thresholds()
-    print(f"  PASS: Q0_TP={r7['Q0_TP']:,}, Q0_GB={r7['Q0_GB']:,}, Q0_SM={r7['Q0_SM']:,}, short-interval={len(r7['short_interval_entries'])} entries.")
+    print(f"  PASS: Q0_TP={r7['Q0_TP']:,}, Q0_GB={r7['Q0_GB']:,}, Q0_PP={r7['Q0_PP']:,}, Q0_SM={r7['Q0_SM']:,}, short-interval={len(r7['short_interval_entries'])} entries.")
 
-    print("[V8] s >= 3 diagonal sieve wall (coprime & gcd != 1) & exact Mirsky-Carlitz k-free checks over F_3, F_5...")
+    print("[V8] s >= 3 diagonal wall, F_5 kappa(L)-rigidity, F_2 Swan Cor. 3 (62/62 0/1-lift mod-8) & beta(T^3+w)=1, q=2 parity wall, Mirsky k-free...")
     r8 = verify_V8_barriers()
-    for row in r8["mirsky_kfree_cases"]:
-        print(f"  PASS: {row['label']} -> count={row['direct_count']}, degM>n={row['saw_degM_gt_n']}, shared_prime={row['saw_shared_prime']}")
+    print(f"  PASS: s>=3 wall, F_5 rigidity, Swan Cor. 3 F_2={r8['swan_F2_verified']}/62 + beta(T^3+w)=1, q=2 parity={r8['f2_parity_wall']}, {len(r8['mirsky_kfree_cases'])} Mirsky cases.")
 
     print("[V9] Exhaustive s = 3 Case II Chowla residue-class & 236 joint 3-block CRT determinant checks (p = 3, 5)...")
     r9 = verify_V9_s3_chowla_case_II()
     for row in r9:
         print(f"  PASS: {row['label']} -> sum={row['direct_sum']}, classes={row['admissible_classes']}, u_pts={row['checked_u_points']}, crt3_dets={row['crt3_checked']}")
 
-    print("[V10] 60-digit Decimal checks of specified thresholds, unit-width continuous-infimum brackets & alpha_0...")
-    r10 = verify_V10_50digit_decimal_audit()
-    print(f"  PASS: Lam(77/16)^4={r10['lam_tp_12d']}, Lam(35/4)^4={r10['lam_gb_12d']}, Lam(13/2)^4={r10['lam_sr_12d']}, alpha0_TP={r10['alpha0_tp_at_Q0']}, alpha0_SR={r10['alpha0_sr_at_Q0']}.")
+    print("[V10] Directed Fraction rational-interval 1D global crossovers (Goldbach & Single-P^b), 60-digit Decimal infima, delta_PP finite illustrations, alpha_0 & Figure 1(b) TikZ check...")
+    r10 = verify_V10_60digit_decimal_audit()
+    print(
+        f"  PASS: TP={r10['lam_tp_12d']}, GB={r10['m2_gb_12d']}, PP={r10['m2_pp_12d']}, SR={r10['lam_sr_12d']}, "
+        f"delta(1e200)={r10['delta_1e200']}, alpha0_SR={r10['alpha0_sr_at_Q0']} ({r10['alpha0_sr_boost']}x), "
+        f"SPB-shared boxes={r10['spb_shared_boxes']}, Fig1b={r10['fig1b_pts_checked']} pts (max_err={r10['fig1b_max_err']})."
+    )
 
-    print("[V11] Manuscript citation/label/duplicate-key cross-ref, README table alignment, refs.bib published-venue metadata & 6-pattern PII scan across all 8 files...")
+    print("[V11] Strict field-level cross-file parity (comparator-guarded 1.923, CFF YAML, README/Tab1 rows, bound Lean 18), refs.bib (16) & 7-pattern PII/email scan (8 files)...")
     r11 = verify_V11_hygiene_and_refs()
     print(
-        f"  PASS: {r11['bib_entries']} refs.bib entries ({r11['published_metadata_records']} published-venue metadata records checked: "
-        f"{r11['journal_articles']} journal articles + {r11['books_and_proceedings']} books/proceedings "
-        f"[{r11['logical_proof_inputs']} logical proof inputs + {r11['background_comparison']} background comparison], "
-        f"zero-preprint outside {r11['disclosed_prior_art']} disclosed prior-art), "
-        f"{r11['latex_labels']} LaTeX labels, README table ({r11['readme_table_cols']} cols), {r11['checked_files']} files clean (0 regex PII hits)."
+        f"  PASS: {r11['bib_entries']} refs.bib entries ({r11['published_metadata_records']} published: "
+        f"{r11['journal_articles']} articles + {r11['books_and_proceedings']} books/proc "
+        f"[{r11['logical_proof_inputs']} logical proof inputs + {r11['outside_proof_refs']} outside-proof refs], "
+        f"{r11['disclosed_prior_art']} disclosed prior-art), {r11['lean_theorems']} Lean theorems, "
+        f"{r11['latex_labels']} LaTeX labels, README table ({r11['readme_table_cols']} cols), {r11['checked_files']} files clean (0 PII)."
     )
 
     print("\nALL [V1]-[V11] VERIFICATION CHECKS PASSED (EXIT 0).")

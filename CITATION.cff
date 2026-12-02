@@ -5,7 +5,7 @@ type: software
 authors:
   - name: "fq-goldbach-twins-bihomogeneous Contributors"
 license: MIT
-version: "1.0.0"
+version: "2.0.0"
 date-released: "2026-12-01"
 keywords:
   - Goldbach conjecture
@@ -15,6 +15,7 @@ keywords:
   - l-adic cohomology
   - Betti number bounds
   - bihomogeneous complete intersections
+  - hyperplane excision
   - Lean 4
   - formal verification
 abstract: >-
@@ -24,17 +25,23 @@ abstract: >-
   lower bound (including prime fields q = p), accompanied by a pure-Python
   verification suite (exact rational/symbolic and 60-digit Decimal checks)
   and a zero-Mathlib, zero-axiom Lean 4.36.0 arithmetic certificate
-  (certifying 13 arithmetic statements, not formalizing the analytic
-  or cohomological proofs). Building logically only on 12 published external
-  proof inputs (among 13 published references in 15 refs.bib entries, plus
-  2 disclosed prior-art preprints with zero logical dependence: Gou-Wang-Xu,
-  arXiv:2611.18825, Nov. 2026, Theorems 1.5-1.6, and Sawin-Shusterman's
-  Appendix B to Das-Lehmann-Tanimoto-Tosteson, arXiv:2506.17071, June 2025),
-  the Segre O(1,1) bihomogeneous Betti engine, rad(D)-compressed auxiliary
-  system, explicit achievable cohomological cutoff, and divisor-switching
-  bounds reduce the uniform binary Goldbach (d >= 3) and uniform prime-pair
-  (n >= 1) threshold from q > 10^200 (error O_q(q^(23d/24)), resp.
-  O_q(q^(23n/24))) to q >= 72,919,398 (error O_q(q^((1-delta(q))d)), resp.
-  O_q(q^((1-delta(q))n))), with small-radical thresholds 6,044,486 (twin
-  primes) and 21,304,655 (Goldbach), and characteristic-independent
-  short-interval s-point Chowla q > Lambda(2s/eta)^4.
+  (certifying 18 arithmetic statements, not formalizing the analytic
+  or cohomological proofs). Building logically only on 11 published external
+  proof inputs (among 14 published references in 16 refs.bib entries, with
+  Katz 2001, Swan 1962, and Berlekamp 1976 cited only outside proof sections,
+  plus 2 disclosed prior-art preprints with zero logical dependence:
+  Gou-Wang-Xu, arXiv:2611.18825, Nov. 2026, Theorems 1.5-1.6, and
+  Sawin-Shusterman's Appendix B to Das-Lehmann-Tanimoto-Tosteson,
+  arXiv:2506.17071, June 2025),
+  the Segre O(1,1) bihomogeneous Betti engine, Hyperplane-Arrangement Excision
+  Lemma, uniform omega(h) = o_q(n) smooth-Mobius bound, and derived Z_2 -> F_2
+  cohomological vanishing reduce the uniform threshold from q > 10^200 down to
+  q >= 27,435,716 for binary Goldbach (d >= 3) and q >= 7,936,316 for uniform
+  prime pairs (n >= 1), with raw power-saving exponent delta_B^opt(q) > 1/24
+  precisely above the continuous crossover q_* ~ 1.92302e14 (certifying pure
+  O_q(q^(23d/24)) for all odd prime powers q >= 1.924e14, formally certified
+  in Lean 4 for all odd prime powers q >= 2e14, exceeding 0.0804 for all odd
+  prime powers q >= 10^200, and approaching 1/12 resp. 1/10 as q -> infinity),
+  alongside small-radical thresholds 6,044,486 (twin primes)
+  and 21,304,655 (Goldbach with 3.92x wider radical slope) and
+  characteristic-independent short-interval s-point Chowla q > Lambda(2s/eta)^4.
