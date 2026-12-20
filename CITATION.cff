@@ -4,6 +4,7 @@ message: "If you use this manuscript, pure-Python verification suite, or Lean 4 
 type: software
 authors:
   - name: "fq-goldbach-twins-bihomogeneous Contributors"
+    orcid: "https://orcid.org/0009-0004-8109-1764"
 license: MIT
 version: "2.0.0"
 date-released: "2026-12-01"
